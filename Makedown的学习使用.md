@@ -94,3 +94,22 @@ title可加可不加
 1.hello one
 
 2.hello two
+
+3.列表嵌套
+
+上一级和下一级之间敲三个空格即可
+
+- hello
+
+
+- hello jack!
+
++ hello
+
+
+1.hello jack
+
+1.hello jack
+
+
+* hello
