@@ -64,3 +64,13 @@
 图片title是图片的标题，当鼠标移到图片上时显示的内容。title可加可不加
 
 ![HELLOWORLD](https://www.baidu.com/img/bd_logo1.png '百度')
+
+六、超链接
+
+语法：
+
+[超链接名](超链接地址 "超链接title")
+
+title可加可不加
+
+[HELLOWORLD](http://baidu.com '百度')
