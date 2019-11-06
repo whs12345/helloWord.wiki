@@ -94,6 +94,79 @@ show('Webpack')
 
 # 第二天：webpack中Loader的使用
 
+## 一：引入css样式（Loader）
+
+1.创建main.css文件
+
+#app {   
+    text-align: center;   
+    background: red;   
+    color: #fff;   
+}
+
+2.在main.js中引入main.js
+
+// 通过 CommonJS 规范导入 CSS 模块
+
+require('./main.css')
+
+// 通过 ES6 规范导入 CSS 模块
+import './main.css'
+
+## 二：problem
+
+1.至此，执行webpack会报错，原因是webpack不能解析原生css文件，**需要支持非js文件，需要使用weboack的Loader机制**
+
+在webpack.config.js中天机module 
+
+module.exports = {
+
+     // JavaScript 执行入口文件
+
+     entry: './main.js',
+
+     output: {
+
+       // 把所有依赖的模块合并输出到一个 bundle.js 文件
+
+       filename: 'bundle.js',
+
+       // 输出文件都放到 dist 目录下
+
+       path: path.resolve(__dirname, './dist'),
+
+    }, 
+
+    module: {
+
+       rules: [
+
+          {
+
+            // 用正则去匹配要用该 loader 转换的 CSS 文件
+            test: /\.css$/,
+        
+            use: ['style-loader', 'css-loader?minimize'],
+
+          }
+
+       ]
+
+   }
+
+Loader 可以看作具有文件转换功能的翻译员，配置里的 module.rules 数组配置了一组规则，告诉 Webpack 在遇到哪些文件时使用哪些 Loader 去加载和转换。 如上配置告诉 Webpack 在遇到以 .css 结尾的文件时先使用 css-loader 读取 CSS 文件，再交给 style-loader 把 CSS 内容注入到 JavaScript 里。
+
+注意：use 属性的值需要是一个由 Loader 名称组成的数组，Loader 的执行顺序是由后到前的；     
+每一个 Loader 都可以通过 URL querystring 的方式传入参数，例如 css-loader?minimize 中的 minimize 告诉 css-loader 要开启 CSS 压缩。
+
+其中，?minimize先不加，，后续添加
+
+2.安装Loader
+
+npm i -D style-loader css-loader
+
+
+
 
 
 
