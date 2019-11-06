@@ -165,6 +165,87 @@ Loader 可以看作具有文件转换功能的翻译员，配置里的 module.ru
 
 npm i -D style-loader css-loader
 
+# 第三天：Plugin的使用
+
+   Plugin 是用来扩展 Webpack 功能的，通过在构建流程里注入钩子实现，它给 Webpack 带来了很大的灵活性。
+
+   webpack.config.js配置extract-text-webpack-plugin
+
+   const path = require('path');
+
+   const ExtractTextPlugin = require('extract-text-webpack-plugin');
+
+   module.exports = {
+
+     // JavaScript 执行入口文件
+
+     entry: './main.js',
+
+     output: {
+
+        // 把所有依赖的模块合并输出到一个 bundle.js 文件
+
+       filename: 'bundle.js',
+
+       // 把输出文件都放到 dist 目录下
+
+       path: path.resolve(__dirname, './dist'),
+
+     },
+
+     module: {
+
+        rules: [
+
+        {
+
+           // 用正则去匹配要用该 loader 转换的 CSS 文件
+
+           test: /\.css$/,
+
+           use: ExtractTextPlugin.extract({
+
+            // 转换 .css 文件需要使用的 Loader
+
+            use: ['css-loader'],
+
+           }),
+
+         }
+
+      ]
+
+     },
+
+     plugins: [
+
+        new ExtractTextPlugin({
+
+            // 从 .js 文件中提取出来的 .css 文件的名称
+
+            filename: `[name]_[contenthash:8].css`,
+
+       }),
+    ]
+  };
+
+   先安装依赖   
+   npm install extract-text-webpack-plugin@next --save-dev
+
+   安装成功后重新执行构建，你会发现 dist 目录下多出一个 main_1a87a56a.css 文件，bundle.js 里也没有 CSS 代码了，再把该 CSS 文件引入到 index.html 里就完成了
+
+   目前extract-text-webpack-plugin和webpack存在版本冲突问题
+
+   新的 css extract 方案    
+      mini-css-extract-plugin    
+         与extract-text-webpack-plugin相比：
+         1.异步加载
+         2.没有重复的编译（性能）
+         3.更容易使用
+         4.特定于CSS
+
+      extract-loader    
+
 
 
 
