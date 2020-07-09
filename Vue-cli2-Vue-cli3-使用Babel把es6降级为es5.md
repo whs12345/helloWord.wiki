@@ -261,3 +261,125 @@ module.exports = {
 vue-cli3已验证可以，vue-cli2未验证，因为我的项目是vue-cli3，，另外本人走了弯路，vue-cli3当作vue-cli2处理了，导致浪费了时间
 
 参考地址： https://blog.csdn.net/Maggie_01/article/details/101159448
+
+
+
+
+
+
+
+
+### JS语法转换-ES6转ES5（单个文件的转化--vue-cli2）
+步骤：
+### 1.新建项目
+### 2.src中的index.js为你写的es6语法代码
+### 3.初始化项目
+### 4.安装所需的包
+### 5.全局安装babel工具
+### 6.安装转换包
+### 7.新建.babelrc文件
+### 8.完成，尝试
+### 9.可更改命令
+
+1.新建项目
+
+项目目录结构：
+
+app
+
+   --src
+        --index.js
+
+2.src中的index.js为你写的es6语法代码
+
+我们例子写：
+
+let b = 1;
+
+console.log(b);
+
+const name = "肖二";
+
+console.log(name);
+
+3.初始化项目
+
+npm init
+
+得到node_modules文件夹，package.json文件，package-lock.json
+
+
+4.安装所需的包
+
+npm install --save-dev @babel/core @babel/cli @babel/preset-env
+
+npm install --save @babel/polyfill
+
+5.全局安装babel工具
+
+npm install -g babel-cli
+
+6.安装转换包
+
+npm install --save-dev babel-preset-es2015 babel-cli
+
+此时，package.json中，有如下：
+
+"devDependencies": {
+
+    "babel-cli": "^6.26.0",
+
+    "babel-preset-es2015": "^6.24.1"
+
+  }
+
+7.新建.babelrc文件
+
+添加以下内容：
+
+{
+
+    "presets": [
+
+        "es2015"
+
+    ],
+
+    "plugins": []
+
+}
+
+8.完成，尝试
+
+输入命令：babel src --out-dir dist
+
+dist目录下面就生成了编译后的index.js文件，里面便是转换后的es5语法代码
+
+
+"use strict";
+
+var b = 1;
+
+console.log(b);
+
+var name = "肖二";
+
+console.log(name);
+
+es5中，都是使用var来定义，没有let const
+
+9.可更改命令
+
+通过修改package.json里面的别名来实现编译
+
+"scripts": {
+
+    "build": "babel src --out-dir dist"
+
+  },
+
+复制
+
+运行：npm run build
+
+相关链接：https://www.kancloud.cn/xiaomingjun/daily/1130346
