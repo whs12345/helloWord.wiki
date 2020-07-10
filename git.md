@@ -82,7 +82,7 @@ git reset HEAD file
 
 查看远程分支：git branch -a
 
-增加本地分支：git branch <name>
+增加本地分支：git branch <name> (name)
 
 删除分支：git branch -d name
 
@@ -90,6 +90,70 @@ git reset HEAD file
 
 切换+创建分支：git checkout -b name
 
-推送分支到远程：git push origin <name>
+推送分支到远程：git push origin <name> (name)
 
-删除远程分支：git push origin --delete <name>
+删除远程分支：git push origin --delete <name> (name)
+
+如果本地新建了一个分支 branch_name，但是在远程没有，这个时候 push 和 pull 指令就无法确定该跟踪谁，用这一命令接可以自动在远程创建一个 branch_name 分支，然后本地分支会 track 该分支。后面再对该分支使用 push 和 pull 就自动同步。无需再指定分支：
+git push --set-upstream origin <branch_name> (branch_name)
+简写形式：git push -u origin <branch_name> (branch_name)
+
+如果远程新建了一个分支，本地没有该分支，这时本地会新建一个分支名叫 branch_name，会自动跟踪远程的同名分支 barnch_name：
+git checkout --track origin/<branch_name>(branch_name)或者
+git checkout -b <branch_name>(branch_name) origin/<branch_name>(branch_name)
+
+切换分支：git checkout name
+
+合并分支：git merge/rebase name
+
+#工作现场
+
+储存当前工作现场：git stash
+
+工作现场存放列表：git stash list
+
+恢复工作现场，但是 stash 内容并不删除，需要用 git stash drop 来删除：git stash applay
+
+恢复现场并且删除 stash 内容：git stash pop
+
+添加描述信息，用于记录版本：git stash save message
+
+删除所有的 stash：git stash clear
+
+从 stash 创建分支（默认第一个）：git stash branch + 分支名
+
+从指定 stash 创建分支：git stash branch + 分支名 + 指定 stash 编号
+
+#标签
+
+可以打一个新标签：git tag v1.0
+
+上传标签到远程：git push origin v1.0
+
+查看标签列表：git tag
+
+找到历史提交的 commit id 然后打上标签：git tag v0.897347
+
+查看标签信息：git show 《tagname》
+
+找到历史提交的 commit id 然后打上标签, 用-a 指定标签名，-m 指定说明文字：git tag -a v0.1 -m "version 0.1 released" 3628164
+
+删除本地标签：git tag -d v1.0
+
+一次性推送全部尚未推送到远程的本地标签：git push origin --tags
+
+删除远程标签：git push origin:refs/tags/v0.9
+
+#git config 设置
+
+查看 config 设置列表：git config --global --list
+
+给 git status 设置快捷方式为 git s：git config --global alias.s status
+
+给指定的级别的指定 config 增加一个值：git config --global --add configName configValue
+
+删除配置（只针对存在唯一值的情况）：git config --global --unset configName
+
+修改配置：git config --global configName configValue
+
+git config --global configName
