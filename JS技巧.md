@@ -1,10 +1,10 @@
 ## 1.判断对象的数据类型
 
-const isType = type=> target=> `[object ${type}]` === Object.prototype.toString.call(target)
+    const isType = type=> target=> `[object ${type}]` === Object.prototype.toString.call(target)
 
-const isArray = isType('Array')
+    const isArray = isType('Array')
 
-console.log(isArray([]))
+    console.log(isArray([]))
 
 使用 Object.prototype.toString 配合闭包，通过传入不同的判断类型来返回不同的判断函数，一行代码，简洁优雅灵活（注意传入 type 参数时首字母大写）
 
@@ -12,23 +12,23 @@ console.log(isArray([]))
 
 ## 2.ES5 实现数组 map 方法
 
-const selfMap = function(fn,context){
+    const selfMap = function(fn,context){
 
-      let arr = Array.prototype.slice.call(this)
+          let arr = Array.prototype.slice.call(this)
 
-      let mappedArr = []
+          let mappedArr = []
 
-      for(let i=0;i < arr.length;i++){
+          for(let i=0;i < arr.length;i++){
 
-            if(!arr.hasOwnProperty(i)) continue
+                if(!arr.hasOwnProperty(i)) continue
 
-            mappedArr.push(fn.call(context,arr[i],i,this))
+                mappedArr.push(fn.call(context,arr[i],i,this))
 
-      }
+          }
 
-      return mappedArr
+          return mappedArr
 
-}
+    }
 
 值得一提的是，map 的第二个参数为**_个参数回调中的 this 指向，如果_**个参数为箭头函数，那设置第二个 this 会因为箭头函数的词法绑定而失效
 
