@@ -27,3 +27,15 @@
 ![webpackError03](images/webpackError03.png)
 
     npm i --save--dev html-webpack-plugin@next
+
+## 4
+
+![webpackError04](images/webpackError04.png)
+
+    npm i vue-loader@latest
+
+## 5
+
+![webpackError05](images/webpackError05.png)
+
+![webpackResult05](images/webpackResult05.png)
