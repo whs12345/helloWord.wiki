@@ -12,12 +12,12 @@
 
 ![webpackError01](images/webpackError02.png)
 
-### npm install webpack-cli -D
+`npm install webpack-cli -D
 
-### npm update
+npm update
 
-### npm i webpack-dev-server@3.1.4
+npm i webpack-dev-server@3.1.4
 
-### npm update
+npm update`
 
 ![webpackError01](images/webpackResult02.png)
