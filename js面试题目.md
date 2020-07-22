@@ -86,3 +86,64 @@
     解析：访问b变量的时候,发现var b = 20;在当前作用域中找到了b变量，于是把b的值作为20
 
 ![jsl05](images/jsl05.png)
+
+##### 6.非匿名自执行函数 III
+
+    var b=10;
+    (function b(){
+      console.log(b)
+      b=5
+      console.log(window.b)
+      var b =20
+      console.log(b)
+    })()
+
+    答案：undefined 10 20
+    解析：var b=20变量提升。
+
+![jsl06](images/jsl06.png)
+
+##### 7.变量提升
+
+    var name = 'World!';
+    (function(){
+      if(typeof name === 'undefined'){
+        var name = 'Jack';
+        console.log('Googbye '+name);
+      }else{
+        console.log('Hello '+name)
+      }
+    })();
+
+    答案： Goodbye Jack
+    解析：在js中，fun和var会被提升
+
+    相当于
+
+    var name = 'World!';
+    (function () {
+        var name;
+        if (typeof name === 'undefined') {
+            name = 'Jack';
+            console.log('Goodbye ' + name);
+        } else {
+            console.log('Hello ' + name);
+        }
+    })();
+
+    巩固一下：
+
+    var str = 'World!';
+    (function (name) {
+      if (typeof name === 'undefined') {
+          var name = 'Jack';
+          console.log('Goodbye ' + name);
+      } else {
+          console.log('Hello ' + name);
+      }
+    })(str);
+
+    答案：Hello World
+    解析：因为name已经变成函数内局部变量
+
+![jsl07](images/jsl07.png)
