@@ -449,3 +449,20 @@ Array.prototype.map 的 ployfill
     parseInt('1', 0)
     parseInt('2', 2)  //2进制中不可能有2
     parseInt('3', 4)
+
+##### 27.eval 用法
+
+    function f(){}
+    var parent = Object.getPrototypeOf(f);
+    console.log(f.name)
+    console.log(parent.name)
+    console.log(typeof eval(f.name))
+    console.log(typeof eval(parent.name))
+
+    答案：f '' function undefined
+    解析：f的函数名就是f
+    parent是f原型对象的名字为"" ,
+    先计算eval(f.name) 为 f,f的数据类型是function
+    eval(parent.name) 为undefined, "undefined"
+
+##### 28.new Date()
