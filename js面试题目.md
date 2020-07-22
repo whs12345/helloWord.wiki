@@ -254,3 +254,87 @@
           巩固： 9 % -2        // 1   余数的正负号随第一个操作数
 
 ![jsl09](images/jsl09.png)
+
+##### 12.数组的原型
+
+    Array.isArray(Array.prototype)
+
+    答案：true
+    解析：Array.prototype是一个数组
+    数组的原型是数组，对象的原型是对象，函数的原型是函数
+
+##### 13.宽松相等 ==
+
+    [] == []
+
+    答案：false
+    解析：引用类型的比较，==比较的是引用地址
+
+##### 14.==和!优先级
+
+    [] == ![]
+
+    答案：true
+    解析：（1）!的优先级高于==，右边Boolean([])是true，取反等于false
+    (2)一个引用类型和一个值去比较，把引用类型转化成值类型，左边0
+    (3)所以0==false 答案是true
+
+##### 15.数字与字符串相加减
+
+    '5' + 3
+    '5' - 3
+
+    5 + '3'
+    5 - '3'
+
+    答案：53 2 53 2
+    解析：加号有拼接功能，减号就是逻辑运算
+    巩固：typeof(+ '1') //number 对非数值+-常被用来做类型转换相当于Number()
+
+##### 16.一波骚操作+-+++-+
+
+    1 +-+++-+1
+
+    答案：2
+    解析：+-又是一元加和减操作符号，就是数学里的正负号。负负得正哈
+
+##### 17.又是稀疏数组？Array.prototype.amp()
+
+    var ary = Array(3);
+    ary[0]=2
+    ary.map(function(elem) { return '1'; });
+
+    答案：['1', empty × 2 ]
+    解析：稀疏数组，题目中的数组其实是一个长度为3, 但是没有内容的数组, array 上的操作会跳过这些未初始化的'坑'.
+
+Array.prototype.map 的 ployfill
+
+    Array.prototype.map = function(callback, thisArg) {
+
+        var T, A, k;
+
+        if (this == null) {
+            throw new TypeError(' this is null or not defined');
+        }
+
+        var O = Object(this);
+        var len = O.length >>> 0;
+        if (typeof callback !== 'function') {
+            throw new TypeError(callback + ' is not a function');
+        }
+        if (arguments.length > 1) {
+            T = thisArg;
+        }
+        A = new Array(len);
+        k = 0;
+        while (k < len) {
+            var kValue, mappedValue;
+            if (k in O) {
+                kValue = O[k];
+                mappedValue = callback.call(T, kValue, k, O);
+                A[k] = mappedValue;
+            }
+            k++;
+        }
+        return A;
+    };
