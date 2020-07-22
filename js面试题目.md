@@ -338,3 +338,83 @@ Array.prototype.map 的 ployfill
         }
         return A;
     };
+
+##### 18.JS 是如何存储
+
+    var a = 111111111111111110000,
+    b = 1111;
+    a + b;
+
+    答案：11111111111111111000
+    解析：在JavaScript中number类型在JavaScript中以64位（8byte）来存储。
+
+    这64位中有符号位1位、指数位11位、实数位52位。
+
+    2的53次方时，是最大值。
+
+    其值为：9007199254740992（0x20000000000000）。
+
+    超过这个值的话，运算的结果就会不对.
+
+##### 19.数组比较大小
+
+    var a = [1, 2, 3],
+    b = [1, 2, 3],
+    c = [1, 2, 4]
+    a ==  b
+    a === b
+    a >   c
+    a <   c
+
+    答案：false, false, false, true
+    解析：相等（==）和全等（===）还是比较引用地址
+
+     引用类型间比较大小是按照字典序比较，就是先比第一项谁大，相同再去比第二项。
+
+##### 20.三元运算符优先级
+
+    var val = 'smtg';
+    console.log('Value is ' + (val === 'smtg') ? 'Something' : 'Nothing');
+
+    答案：Something
+    解析：字符串连接比三元运算有更高的优先级
+    所以原题等价于 'Value is true' ? 'Somthing' : 'Nonthing'
+    而不是 'Value   is' + (true ? 'Something' : 'Nonthing')
+    巩固：1 || fn() && fn()   //1
+    1 || 1 ? 2 : 3 ;    //2
+
+##### 21.原型
+
+    var a ={},b=Object.prototype;
+    [a.prototype === b,Object.getPrototypeOf(a) ==b]
+
+    答案：false true
+    解析：Object的实例是a,a上并没有prototype属性
+    a的_ _ prototype_ _指向的是Object.prototype,也就是Object.getPrototypeOf(a)。a的原型对象是b。
+
+##### 22.原型 II
+
+    function f(){}
+    var a = f.prototype,b=Object.getPrototypeOf(f);
+    a===b
+
+    答案：false
+    解析：a是构造函数f的原型：{constructor:f}
+    b是实例f的原型对象:f(){[native code]}
+
+##### 23.函数名称
+
+    function foo(){}
+    var oldName = foo.name;
+    foo.name = 'bar';
+    [oldName,foo.name]
+
+    答案：['foo','foo']
+    解析：函数的名字不可变
+
+##### 24.[typeof null,null instanceof Object]
+
+    答案：['object',false]
+    解析：null代表空对象指针，所以typeof判断成一个对象。可以说JS设计上的一个BUG
+    instanceof 实际上判断的是对象上构造函数，null是空当然不可能有构造函数
+    巩固：null == undefined //true    null === undefined //flase
