@@ -49,3 +49,40 @@
     解析:obj的length为2，第一次push，obj对象的push方法设置obj[2]=1,obj.length++;第二次push,obj对象的push方法设置obj[3]=2,obj.length++;使用console.log()方法输出的时候，因为obj上有length属性和splice方法，故将其作为数组输出打印,打印时因为数组未设置下标为 0 和 1 的值，故打印的结果就是 empty，主动获取 obj[0] = undefined。
 
 ![jsl03](images/jsl03.png)
+
+##### 4.非匿名自执行函数，函数名只读
+
+    var b=10;
+    (function b(){
+      //'use strict'
+      b=20
+      console.log(b)
+    })()
+
+    答案：Function b
+    解析：如标题一样，非匿名自执行函数，函数名不可以修改，严格模式下会TypeError，
+
+          非严格模式下，不报错，修改也没有用。
+
+          查找变量b时,立即执行函数会有内部作用域，会先去查找是否有b变量的声明，有的话，直接复制
+
+          确实发现具名函数Function b(){} 所以就拿来做b的值
+
+          IIFE的函数内部无法进行复制(类似于const)
+
+![jsl04](images/jsl04.png)
+
+##### 5.非匿名自执行函数 II
+
+    var b = 10;
+    (function b(){
+      //'use strict'
+      var b=20
+      console.log(window.b)
+      console.log(b)
+    })()
+
+    答案： 10 20
+    解析：访问b变量的时候,发现var b = 20;在当前作用域中找到了b变量，于是把b的值作为20
+
+![jsl05](images/jsl05.png)
