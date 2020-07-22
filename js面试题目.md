@@ -418,3 +418,34 @@ Array.prototype.map 的 ployfill
     解析：null代表空对象指针，所以typeof判断成一个对象。可以说JS设计上的一个BUG
     instanceof 实际上判断的是对象上构造函数，null是空当然不可能有构造函数
     巩固：null == undefined //true    null === undefined //flase
+
+##### 25.[[3,2,1].reduce(Math.pow),[].reduce(Math.pow)]
+
+    答案：Error
+    解析：Math.pow (x , y)  x 的 y 次幂的值
+    reduce（fn,total）
+    fn (total, currentValue, currentIndex, arr)
+    如果一个函数不传初始值，数组第一个组默认为初始值.
+    [3,2,1].reduce(Math.pow)
+    Math.pow(3,2) //9
+    Math.pow(9,1) //9
+    巩固题：
+    [].reduce(Math.pow)       //空数组会报TypeError
+    [1].reduce(Math.pow)      //只有初始值就不会执行回调函数，直接返回1
+    [].reduce(Math.pow,1)     //只有初始值就不会执行回调函数，直接返回1
+    [2].reduce(Math.pow,3)    //传入初始值，执行回调函数，返回9
+
+##### 26.replace
+
+    '1 2 3'.replace(/\d/g,parseInt);
+
+    答案：1 NaN 3
+    解析：replace() 回调函数的四个参数:
+    1、匹配项
+    2、与模式中的子表达式匹配的字符串
+    3、出现的位置
+    4、stringObject 本身 。
+    如果没有与子表达式匹配的项，第二参数为出现的位置.所以第一个参数是匹配项，第二个参数是位置
+    parseInt('1', 0)
+    parseInt('2', 2)  //2进制中不可能有2
+    parseInt('3', 4)
