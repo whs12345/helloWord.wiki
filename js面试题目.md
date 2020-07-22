@@ -147,3 +147,110 @@
     解析：因为name已经变成函数内局部变量
 
 ![jsl07](images/jsl07.png)
+
+##### 8.稀疏数组与密数组
+
+    var ary = [0,1,2];
+    arr[10]=10;
+    ary.filter(function(x){
+      return x === undefined;
+    });
+
+    答案：[]
+
+    解析：
+        0 in ary; => true
+
+        3 in ary; => false
+
+        10 in ary; => true
+
+        也就是说 从 3 - 9 都是没有初始化的'坑'!, 这些索引并不存在与数组中. 在 array 的函数调用的时候是会跳过这些'坑'的.
+
+##### 9. 浮点运算
+
+    var two   = 0.2
+    var one   = 0.1
+    var eight = 0.8
+    var six   = 0.6
+    [two - one == one, eight - six == two]
+    console.log([two - one == one, eight - six == two])
+
+    答案：[true,false]
+    解析：精度问题
+
+![jsl08](images/jsl08.png)
+
+##### 10.Switch
+
+    function showCase(value) {
+      switch(value) {
+        case 'A':
+            console.log('Case A');
+            break;
+        case 'B':
+            console.log('Case B');
+            break;
+        case undefined:
+            console.log('undefined');
+            break;
+        default:
+            console.log('Do not know!');
+      }
+    }
+    showCase(new String('A'));
+
+    答案：Do not know!
+    解析：switch 是严格比较, String 实例和 字符串不一样.
+
+          答案自然是'Do not know'
+
+          所以一般情况下,写switch语句，也建议写default
+
+
+    function showCase2(value) {
+      switch(value) {
+        case 'A':
+            console.log('Case A');
+            break;
+        case 'B':
+            console.log('Case B');
+            break;
+        case undefined:
+            console.log('undefined');
+            break;
+        default:
+            console.log('Do not know!');
+      }
+    }
+    showCase2(String('A'));
+
+    答案：Case A
+    解析：String('A')就是返回一个字符串A
+
+##### 11.%运算符
+
+    function isOdd(num) {
+        return num % 2 == 1;
+    }
+    function isEven(num) {
+        return num % 2 == 0;
+    }
+    function isSane(num) {
+        return isEven(num) || isOdd(num);
+    }
+    var values = [7, 4, '13', -9, Infinity];
+    values.map(isSane);
+
+    答案：[true, true, true, false, false]
+    解析：%如果不是数值会调用Number（）去转化
+
+          '13' % 2       // 1
+
+          Infinity % 2  //NaN  Infinity 是无穷大
+
+          -9 % 2        // -1
+
+          巩固： 9 % -2        // 1   余数的正负号随第一个操作数
+
+![jsl09](images/jsl09.png)
