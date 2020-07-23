@@ -225,3 +225,56 @@ provide 和 inject 响应方法
     }
 
 所以 provide 返回一个对象或者函数是可以响应的，因为对象和函数是引用类型，实际上改变也不是 vue 做的，而是 Js 的引用类型特性
+
+###### 3.6 parent 和 children
+
+parent：父实例 children：子实例
+
+    //父组件
+    mounted(){
+      console.log(this.$children)
+      //可以拿到一级子组件的属性和方法
+      //所以就可以直接改变data,或者调用methods方法
+    }
+
+    //子组件
+    mounted(){
+      console.log(this.$parent)
+      //可以拿到parent的属性和方法
+    }
+
+children 和 parent 并不保证顺序，也不是响应式的 只能拿到一级父组件和子组件
+
+###### 3.7 \$refs
+
+    //父组件
+    <parent ref="home"/>
+
+    mounted(){
+      console.log(this.$refs.home)
+      //即可拿到子组件的实例，就可以直接操作data和methods
+    }
+
+###### 3.8 \$root
+
+    //父组件
+    mounted(){
+      console.log(this.$root) //获取根实例，最后所有组件都是挂载到根实例上
+      console.log(this.$root.$children[0]) //获取根实例的一级子组件
+      console.log(this.$root.$children[0].$children[0]) //获取根实例的二级子组件
+    }
+
+###### 3.9 .sync
+
+在 vue@1.x 的时候曾作为双向绑定功能存在，即子组件可以修改父组件中的值; 在 vue@2.0 的由于违背单项数据流的设计被干掉了; 在 vue@2.3.0+ 以上版本又重新引入了这个 .sync 修饰符;
+
+    //父组件
+    <parent :title.sync="title"/>
+    //编译时会被扩展为
+    <parent :title="title" @undate:title="val=>title=val"/>
+
+    //子组件
+    //所以子组件可以通过$emit触发undate方法改变
+    mounted(){
+      this.$emit("undate:title","这是新的title");
+    }
