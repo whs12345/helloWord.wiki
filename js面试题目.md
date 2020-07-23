@@ -466,3 +466,178 @@ Array.prototype.map 的 ployfill
     eval(parent.name) 为undefined, "undefined"
 
 ##### 28.new Date()
+
+    var a = new Date("2014-03-19"),
+    b = new Date(2014, 03, 19);
+    [a.getDay() === b.getDay(), a.getMonth() === b.getMonth()]
+
+    答案：[false,false]
+    解析：var a = new Date("2014-03-19")    //能够识别这样的字符串，返回想要的日期
+    Wed Mar 19 2014 08:00:00 GMT+0800 (CST)
+    b = new Date(2014, 03, 19);       //参数要按照索引来
+    Sat Apr 19 2014 00:00:00 GMT+0800 (CST)
+    月是从0索引，日期是从1
+    getDay()是获取星期几
+    getMonth()是获取月份所以都不同
+    巩固： [a.getDate() === b.getDate()] //true
+
+##### 29.new Date() II
+
+    var a= Date(0);
+    var b= new Date(0);
+    var c= new Date();
+    [a === b,b===c,a===c];
+
+    答案：[false,false,false]
+    解析：当日期被作为构造函数调用时，它返回一个相对于划时代的对象（JAN 01 1970）。
+    当参数丢失时，它返回当前日期。当它作为函数调用时，它返回当前时间的字符串表示形式。
+    a是字符串   a === b // 数据类型都不同，肯定是false
+    b是对象     b === c // 引用类型，比的是引用地址
+    c也是对象   a === c // 数据类型都不同，肯定是false
+
+##### 30.new Date III
+
+    var a = new Date('epoch');
+
+    答案：Invalid Date {}
+    解析：您得到“无效日期”，这是一个实际的日期对象（一个日期的日期为true）。但无效。这是因为时间内部保持为一个数字，在这种情况下，它是NA。
+    在chrome上是undefined正确的是格式是var d = new Date(year, month, day, hours, minutes, seconds, milliseconds);
+
+##### 31.Function.length
+
+    var a = Function.length,
+    b = new Function().length;
+    a===b
+
+    答案：false
+    解析：首先new在函数带（）时运算优先级和.一样所以从左向右执行,new Function() 的函数长度为0,Function.length=1
+    巩固：function fn () {
+         var a = 1;
+    }
+    console.log(fn.length)
+    //0 fn和new Function()一样
+
+##### 32.[1,2,5,10].sort()
+
+    不写回调函数的话，js 默认使用字典序（alphanumeric）来排序。因此结果为[1,10,2,5]
+    想得到正确排序：应该[1,2,5,10].sort((a,b)=>a-b)
+
+##### 33."b"+"a"++"a"+"a"
+
+    答案：'baNaNa'
+    解析：上面的表达式相当于'b'+'a'+(+'a')+'a',其中(+'a')是NaN，所以：结果为baNaNa
+
+##### 34.闭包
+
+    let res = new Array();
+    for(var i=0;i<10;i++){
+      res.push(function(){
+        return console.log(i)
+      })
+    }
+    res[0]();
+    res[1]();
+    res[2]();
+
+    答案：10 10 10
+
+![jsl10](images/jsl10.png)
+
+期望输出的是 0,1,2，实际上不是。原因是涉及到作用域。怎么解决呢？
+
+    1.[x]使用let代替var，形成块级作用域
+    let res = new Array();
+    for(let i=0;i<10;i++){
+      res.push(function(){
+        return console.log(i)
+      })
+    }
+    res[0]();
+    res[1]();
+    res[2]();
+
+    答案：0,1,2
+
+![jsl11](images/jsl11.png)
+
+    2.[x]使用bind函数
+    let res = new Array();
+    for(var i=0;i<10;i++){
+      res.push(
+        console.log.bind(null,i)
+      )
+    }
+    res[0]();
+    res[1]();
+    res[2]();
+
+    答案：0,1,2
+
+![jsl12](images/jsl12.png)
+
+##### 35.又一经典闭包问题
+
+    function fun(n,o){
+      console.log(o)
+      return{
+        fun:function(m){
+          return fun(m,n)
+        }
+      }
+    };
+
+    var a = fun(0);
+    a.fun(1);
+    a.fun(2);
+    a.fun(3);
+
+    答案：undefined 0 0 0
+    解析：a = fun(0),o为undefined,输出undefined且返回
+    fun:function(m){return fun(m,0)}
+    a.fun(1)即fun(1,0),输出0;
+    a.fun(2)即fun(2,0),输出0;
+    a.fun(3)即fun(3,0),输出0;
+
+![jsl13](images/jsl13.png)
+
+    function fun(n,o){
+      console.log(o)
+      return{
+        fun:function(m){
+          return fun(m,n)
+        }
+      }
+    };
+    var b=fun(0).fun(1).fun(2).fun(3)
+
+    答案：undefined 0 1 2
+    解析：b = fun(0),o为undefined,输出undefined且返回
+    fun:function(m){return fun(m,0)}
+    fun(0).fun(1)相当于fun(0,undefined).fun(1,0)
+    fun(0).fun(1).fun(2).fun(3)相当于
+    fun(0,undefined).fun(1,0).fun(2,1).fun(3,2)
+    因此结果：undefined 0 1 2
+
+![jsl14](images/jsl14.png)
+
+    function fun(n,o){
+      console.log(o)
+      return{
+        fun:function(m){
+          return fun(m,n)
+        }
+      }
+    };
+    var c = fun(0).fun(1);
+    c.fun(2);
+    c.fun(3)
+
+    答案：undefined 0 1 1
+    解析：c = fun(0),o为undefined,输出undefined且返回
+    fun:function(m){return fun(m,n)}
+    fun(0).fun(1)相当于fun(0,undefined).fun(1,0)输出
+    undefined 0且返回
+    c = fun:function(m){return fun(m,1)}
+    所以:c.fun(x)相当于fun(x,1)，输出 1
+
+![jsl15](images/jsl15.png)
