@@ -641,3 +641,49 @@ Array.prototype.map 的 ployfill
     所以:c.fun(x)相当于fun(x,1)，输出 1
 
 ![jsl15](images/jsl15.png)
+
+##### 36.隐式转换
+
+    var a = [0];
+    if(a){
+      console.log(a==true);
+    }else{
+      console.log("wut");
+    }
+
+    答案：false
+
+    function fn(){
+      return 20;
+    }
+    console.log(fn + 10);
+
+    答案：function fn(){
+      return 20;
+    }10
+    解析：fn是函数本身，没有调用无返回值，则调用toString()返回本身字符串，+拼接作用
+
+    function fn(){
+      return 20;
+    }
+    fn.toString=function(){
+      return 10;
+    }
+    console.log(fn+10)
+
+    答案：20
+    解析：fn是函数本身，没有调用无返回值，则调用toString()返回10，+加法运算
+
+    function fn(){
+      return 20;
+    }
+    fn.toString = function(){
+      return 10;
+    }
+    fn.valueOf = function(){
+      return 5;
+    }
+    console.log(fn+10)
+
+    答案：15
+    解析：fn是函数本身，没有调用无返回值，则调用toString() valueOf()返回5，+加法运算
