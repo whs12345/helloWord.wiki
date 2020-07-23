@@ -91,3 +91,78 @@
         }
       }
     }
+
+###### 3.2 \$emit
+
+这个也应该非常常见，子组件触发父组件给自己绑定的事件，其实就是子传父的方法
+
+    //父组件
+    <parent @title="title">
+    //子组件
+    this.$emit('title',arg)
+
+###### 3.3 vuex
+
+1.这个也是很常用的，vuex 是一个状态管理器 2.是一个独立的插件，适合数据共享多的项目里面，因为如果只是简单的通讯，使用起来比较重 3.API
+
+    state：定义存贮数据的仓库，可通过this.$store.state或mapState访问
+    getter:获取store值，可认为是store的计算属性，可通过this.$store.getter或mapGetters访问
+    mutation:同步改变store值，为什么会设计成同步，因为mutation是直接改变store值，vue对操作进行了记录，如果是异步无法追踪改变，可通过mapMutations调用
+    action:异步调用函数执行mutation，进而改变store值，可通过this.$dispatch或mapActions访问
+    modules:模块，如果状态过度，可以拆分成模块，最后在入口用过...结构引入
+
+###### 3.4 attrs 和 listeners
+
+2.4.0 新增 这两个是不常用属性，但是高级用法很常见；
+
+1.attrs 场景：如果父传子有很多值，那么在子组件需要定义多个 props 解决：attrs 获取子传父中未在 props 定义的值
+
+    //父组件
+    <parent title="这是标题" width="80" height="80" imgUrl="imgurl"/>
+
+    //子组件
+    mounted(){
+      console.log(this.$attrs)
+      //{title:'这是标题',width:"80",height:"80",imgUrl:"imgurl"}
+    }
+
+相对应的如果子组件定义了 props,打印的值就是剔除定义的属性
+
+    props:{
+      width:{
+        type:String,
+        default:''
+      }
+    },
+    mounted(){
+      console.log(this.$attrs)
+      //{title:'这是标题',height:"80",imgUrl:"imgurl"}
+    }
+
+2.listeners 场景：子组件需要调用父组件的方法解决：父组件的方法可以通过 v-on="listeners"传入内部组件————在创建更高层次的组件是非常有用
+
+    //父组件
+    <parent @change="change" />
+
+    //子组件
+    mounted(){
+      console.log(this.$listeners)
+      //即可拿到change
+    }
+
+如果是孙组件要访问父组件的属性和调用方法，直接一级一级传下去就可以。
+
+3.inheritAttrs
+
+    //父组件
+    <parent title="这是标题" width="80" height="80" imgUrl="imgUrl"/>
+
+    //子组件
+    mounted(){
+      console.log(this.$attrs)
+      //{title:'这是标题',width:"80",height:"80",imgUrl:"imgurl"}
+    }
+
+    inheritAttrs默认值为true，true的意思是将父组件中除了props外的属性添加到子组件的根节点上(说明，即使设置为true，子组件仍然可以通过$attr获取到props意外的属性)
+
+    将inheritAttrs:false后,属性就不会显示在根节点上了
