@@ -687,3 +687,55 @@ Array.prototype.map 的 ployfill
 
     答案：15
     解析：fn是函数本身，没有调用无返回值，则调用toString() valueOf()返回5，+加法运算
+
+##### 37.你真的了解操作符吗
+
+    [1<2<3,3<2<1]
+
+    答案：true true
+
+##### 38. 0.1 + 0.2 !== 0.3?
+
+    0.1+0.2 === 0.3
+
+    答案：false
+
+    解析：问你这个题目的时候，你可以牵扯出很多问题，比如JS如何存储小数的呢？
+    比如聊一聊二进制，比如实际开发中，遇到精度的问题，你是怎么解决的，你有什么好办法。
+    聊完这个，你可以牵扯出最大安全数，比如JavaScript的最大安全整数是多少，超出这个范围的话，怎么解决精度问题呢？
+    ES规范中新提出的BigInt解决了什么问题呢，你又发现了BigInt中哪些坑呢？
+    如何解决精度问题呢？
+
+##### 39.arguments
+
+    function sidEffecting(ary){
+      ary[0] = ary[2];
+    }
+    function bar(a,b,c){
+      c=10
+      sidEffecting(arguments);
+      return a + b + c;
+    }
+    function demo (arg){
+      arg.name = 'new Name'
+    }
+    console.log(bar(2,2,2))
+
+    答案：22
+
+    function sidEffecting(ary) {
+          ary[0] = ary[2];
+    }
+    function bar(a, b, c = 4) {
+        c = 10
+        sidEffecting(arguments);
+        return a + b + c;
+    }
+    function demo (arg) {
+        arg.name = 'new Name'
+    }
+    console.log(bar(2, 2, 2))
+
+    答案：14
+    解析：当非严格模式中的函数「有」包含剩余参数、默认参数和解构赋值，那么arguments对象中的值「不会」跟踪参数的值（反之亦然）。
+    找到这句话，bar函数存在默认参数，并且在非严格模式下，所以不会跟踪参数的值，自然结果就14
