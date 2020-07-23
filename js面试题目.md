@@ -886,3 +886,65 @@ parseInt 接受两个参数：string，radix(基数)
     console.log(b)
 
     答案：{bar:'hello'} undefined
+
+##### 48.let var
+
+    function foo(){
+      let a = b =0;
+      a ++;
+      return a;
+    }
+    foo();
+    typeof a;
+    typeof b;
+
+    答案：undefined number
+    解析：上面的let a = b = 0; 等价于 window.b = 0, let a = b;
+
+##### 49.眼力题
+
+    const length = 4;
+    const numbers = [];
+    for (var i = 0; i < length; i++);{
+      numbers.push(i + 1);
+    }
+
+    numbers;
+
+    答案：[5]
+    解析：唯一需要注意的就是for语句后面带了;
+    加了;，会认为for执行完，所以指定的都是空语句，最后numbers为[5]
+
+##### 50.获取字符串中特定索引字符
+
+    console.log('hello World'[4])
+
+    答案：o
+    解析：使用的就是方括号表示法获取字符串特定索引的字符，值得注意的是，IE7低版本使用的是charAt()
+
+##### 51. !==
+
+    const name = 'TianTianUp'
+    console.log(!typeof name === 'string')
+    console.log(!typeof name === 'object')
+
+    答案：false false
+    解析：typeof name 返回的是 ’string‘, 字符串’string‘是一个truthy值。因此！typeof name 返回一个布尔值false。所以
+    false === ’string'
+    和 false === ’object‘返回false
+    (检测一个类型的值话，我们应该使用 !==而不是!typeof)
+
+##### 52.forEach
+
+    const nums = [1, 2, 3, 4, 5, 6];
+    let firstEven;
+    nums.forEach(n => {
+      if (n % 2 ===0 ) {
+        firstEven = n;
+        return n;
+      }
+    });
+    console.log(firstEven);
+
+    答案：6
+    解析：唯一需要注意的就是forEach源码是怎么写的，看过源码的都知道，forEach使用return是不能中止循环的，或者说每一次调用callback函数，终止的是当前的一次，而不是整个循环。
