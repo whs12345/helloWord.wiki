@@ -739,3 +739,150 @@ Array.prototype.map 的 ployfill
     答案：14
     解析：当非严格模式中的函数「有」包含剩余参数、默认参数和解构赋值，那么arguments对象中的值「不会」跟踪参数的值（反之亦然）。
     找到这句话，bar函数存在默认参数，并且在非严格模式下，所以不会跟踪参数的值，自然结果就14
+
+##### 40.['1','2','3'].map(parseInt)
+
+map 接受两个参数，一个 callback,一个 this，即调用函数时 this 指向，其中 callback 回调函数是三个参数，一个 currentValue、index、array；
+
+parseInt 接受两个参数：string，radix(基数)
+
+返回 NaN 的两种情况：
+
+1.radix 小于 2 或者大于 36，或
+
+2.第一个非空格字符不能转换为数字。
+
+当 radix 是 undefined、0 或者未指定时，js 会假定一下情况：
+
+1.如果输入的 string 以 "0x"或 "0x"（一个 0，后面是小写或大写的 X）开头，那么 radix 被假定为 16，字符串的其余部分被解析为十六进制数。
+
+2.如果输入的 string 以 "0"（0）开头， radix 被假定为 8（八进制）或 10（十进制）。具体选择哪一个 radix 取决于实现。ECMAScript 5 澄清了应该使用 10 (十进制)，但不是所有的浏览器都支持。因此，在使用 parseInt 时，一定要指定一个 radix。
+
+3.如果输入的 string 以任何其他值开头， radix 是 10 (十进制)。
+
+    parseInt('1',0);
+    parseInt('2',1);
+    parseInt('3',2);
+
+    答案：1 NaN NaN
+
+##### 41.Math.min()为什么比 Math.max()大?
+
+    Math.min() < Math.max()
+
+    答案：false
+    解析：Math.min的参数是0个或者多个。如果是多个参数，则返回参数中最小的。
+    如果是0个参数，或者没有参数，则返回 Infinity。
+    而Math.max()没有传递参数时返回的是 -Infinity。
+
+##### 42.[].concat[1,2,3]
+
+    [].concat[1,2,3]不是[].concat([1,2,3]);
+    答案：undefined
+    解析：1.第一步计算[].concat,结果是Array.prototype.concat
+    2.第二步执行一个逗号操作符，逗号操作符对它的每个操作对象求值（从左至右），然后返回最后一个操作对象的值。
+    >1,2,3
+    返回3
+    3.第三步执行一个数组访问运算或者属性访问运算。
+    所以上面[].concat[1,2,3]等价于Array.prototype.concat[3]
+
+    故答案为：undefined
+
+##### 43.[1,2,NaN,3].indexOf(NaN)
+
+    [1,2,NaN,3].indexOf(NaN)
+
+    答案：-1
+    解析：indexOf方法会进行严格相等判断
+    NaN ！== NaN
+
+第一种方法：先要判断类型，是因为字符串转换会先转换成数字，转换失败为 NaN。所以和 NaN 相等。
+
+    let realIsNaN = value => typeof value === 'number' && isNaN(value);
+
+    isNaN('jjj') -> true
+
+第二种方法：
+
+    let realIsNaN = value => value !==value;
+
+##### 44.Number.isFinite & isFinite
+
+    Number.isFinite('0') === isFinite('0');
+    Number.isFinite(0) === isFinite('0');
+
+    答案：false true
+    解析：Number.isFinite()检测有穷性的值，唯一和全局isFinite()函数相比，这个方法不会强制将一个非数值的参数转换成数值，这就意味着，只有数值类型的值，且是有穷的（finite），才返回true。
+
+##### 45.一道容易被人轻视的面试题
+
+    function Foo(){
+      getName = function(){
+        alert(1);
+      };
+      return this;
+    }
+    Foo.getName = function(){
+      alert(2);
+    }
+    Foo.prototype.getName = function(){
+      alert(3);
+    }
+    var getName = function(){
+      alert(4);
+    }
+    function getName(){
+      alert(5);
+    }
+
+    //请写出一下输出结果：
+    Foo.getName();
+    答案：alert(2)
+
+    getName();
+    答案：alert(4)
+
+    Foo().getName();
+    答案：alert(1)
+
+    getName();
+    答案：alert(1)
+
+    new Foo.getName();
+    答案：alert(2)
+
+    new Foo().getName();
+    答案：alert(3)
+
+    new new Foo().getName();
+    答案：alert(3)
+
+##### 46.push 方法
+
+    let newList = [1,2,3].push(4);
+    console.log(newList.push(4))
+
+    答案：Error
+    解析：Array.prototype.push()返回的是新数组的长度，所以呢4.push(5)自然Error
+
+##### 47.自动分号插入
+
+    function foo1(){
+      return {
+        bar:'hello'
+      }
+    }
+
+    function foo2(){
+      return  //自动会加上一个分号;
+      {
+        bar:'hello'
+      }
+    }
+
+    var a = foo1();
+    var b = foo2();
+    console.log(a)
+    console.log(b)
+
+    答案：{bar:'hello'} undefined
