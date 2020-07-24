@@ -590,3 +590,23 @@ vue 1.x 有这两个方法，事件广播和派发，但是 vue 2.x 删除了 �
     }
 
     import()方法由es6提出，import()方法是动态加载，返回一个Promise对象，then方法的参数是加载到的模块。类似于Node.js的require方法，主要import()方法是异步加载的。
+
+##### 6.动态组件
+
+场景：做一个 tab 切换时就会涉及到组件动态加载
+
+    <component v-bind:is="currentTabComponent"></component>
+
+但是这样每次组件都会重新加载，会消耗大量性能，所以 keep-alive 就起到了作用
+
+    <keep-alive>
+      <component v-bind:is="currentTabComponent"></component>
+    </keep-alive>
+
+这样切换效果没有动画效果，这个也不着急，可以利用内置的
+
+    <transition>
+      <keep-alive>
+        <component v-bind:is="currentTabComponent"></component>
+      </keep-alive>
+    </transition>
