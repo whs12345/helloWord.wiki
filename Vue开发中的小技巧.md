@@ -712,3 +712,102 @@ Vue.component:全局注册组件
 
     //通过components或Vue.component()注册
     Vue.component('Profile',Profile)
+
+##### 11.mixins
+
+场景:有些组件有些重复的 js 逻辑,如校验手机验证码,解析时间等,mixins 就可以实现这种混入
+
+mixins 值是一个数组
+
+    const mixin ={
+      created(){
+        this.dealTime()
+      },
+      methods:{
+        dealTime(){
+          console.log('这是 mixin 的 dealTime 里面的方法')
+        }
+      }
+    }
+
+    export default{
+      mixins:[mixin]
+    }
+
+##### 12.extends
+
+extends 用法和 mixins 很相似,只不过接收的参数是简单的选项对象或构造函数,所以 extends 只能单次扩展一个组件
+
+    const extend = {
+      created(){
+        this.dealTime()
+      },
+      methods:{
+        dealTime(){
+          console.log('这是 mixin 的 dealTime 里面的方法')
+        }
+      }
+    }
+
+    export default{
+      extends:extend
+    }
+
+##### 13.Vue.use()
+
+场景:我们使用 element 时会先 import,再 Vue.use()一下,实际上就是注册组件,触发 install 方法;这个组件调用会经常使用到;会自动组织多次注册相同的插件.
+
+##### 14.install
+
+场景:在 Vue.use()说到,执行该方法会触发 install 是开发 vue 插件,这个方法的第一个参数是 Vue 构造器,第二个参数是一个可选的选项对象(可选)
+
+    var MyPlugin = {};
+      MyPlugin.install = function(Vue,options){
+        //2.添加全局资源,第二个参数传一个值,默认是undate对应的值
+        Vue.directive('click',{
+          bind(el,binding,vnode,oldVnode){
+            //做绑定的准备工作,添加时间监听
+            console.log('指令my-directive的bind执行啦');
+          },
+          inserted:function(el){
+            //获取绑定的元素
+            console.log('指令my-directive的inserted执行啦');
+          },
+          update:function(){
+            //根据获得的最新值执行对应的更新
+            //对于初始值也会调用一次
+            console.log('指令my-directive的update执行啦');
+          },
+          componentUpdated:function(){
+            console.log('指令my-directive的componentUpdated执行啦');
+          },
+          unbind:function(){
+            //做清理操作
+            //比如移除bind时绑定的事件监听器
+            console.log('指令my-directive的unbind执行啦');
+          }
+        })
+
+        //3.注入组件
+        Vue.mixin({
+          created:function(){
+            console.log('注入组件的created被调用啦');
+            console.log('options的值为',options)
+          }
+        })
+
+        //4.添加实例方法
+        Vue.prototype.$myMethod = function(methodOptions){
+          console.log('实例方法myMethod被调用啦');
+        }
+      }
+
+      //调用MyPlugin
+      Vue.use(MyPlugin,{someOption:true})
+
+      //3.挂载
+      new Vue({
+        el:'#app'
+      });
+
+更多请戳 vue 中 extend，mixins，extends，components,install 的几个操作
