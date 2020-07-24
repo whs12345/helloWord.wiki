@@ -811,3 +811,13 @@ extends 用法和 mixins 很相似,只不过接收的参数是简单的选项对
       });
 
 更多请戳 vue 中 extend，mixins，extends，components,install 的几个操作
+
+##### 15.Vue.nextTick
+
+2.1.0 新增 场景:页面加载时需要让文本框获取焦点 用法:在下次 DOM 更新循环结束之后执行延迟回调.在修改数据之后立即使用这个方法,获取更新后的 DOM
+
+    mounted(){//因为mounted阶段dom并未渲染完毕,所以需要$nextTick
+      this.$nextTick(()=>{
+        this.$refs.inputs.focus()//通过$refs获取dom并绑定focus方法
+      })
+    }
