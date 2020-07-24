@@ -278,3 +278,60 @@ children 和 parent 并不保证顺序，也不是响应式的 只能拿到一�
     mounted(){
       this.$emit("undate:title","这是新的title");
     }
+
+###### 3.10 v-solt
+
+2.6.0 新增 1.slot,slot-cope,scope 在 2.6.0 中都被废弃，但未被移除 2.作用就是将父组件的 template 传入子组件 3.插槽分类：
+
+A.匿名插槽（也叫默认插槽）：没有命名，有且只有一个；
+
+    //父组件
+    <todo-list>
+      <template v-slot:default>
+        任意内容
+        <p>我是匿名插槽</p>
+      </template>
+    </todo-list>
+
+    //子组件
+    <slot>我是默认值</slot>
+    //v-slot:default写上感觉和具名写法比较统一，容易理解，也可以不用写
+
+B.具名插槽：相对匿名插槽组件 slot 标签带 name 命名的；
+
+    //父组件
+    <todo-list>
+      <templat v-slot:todo>
+        任意内容
+        <p>我是匿名插槽</p>
+      </template>
+    </todo-list>
+
+    //子组件
+    <slot name="todo">我是默认值</slot>
+
+C.作用域插槽：子组件内数据可以被父页面拿到（解决了数据只能从父页面传递给子组件）
+
+    //父组件
+    <todo-list>
+      <template v-slot:todo="slotProps">
+        {{slotProps.user.firstName}}
+      </template>
+    </todo-list>
+    //slotProps可以随意命名
+    //slotProps接取的是子组件标签slot上属性数据的集合所有v-bind:user="user"
+
+    //子组件
+    <slot name="todo" :user="user" :test="test">
+      {{user.lastName}}
+    </slot>
+    data(){
+      return{
+        user:{
+          lastName:'Zhang',
+          firstName:'yue'
+        },
+        test:[1,2,3,4]
+      }
+    },
+    //{{user.lastName}}是默认数据 v-slot:todo当父页面没有（="slotProps")
