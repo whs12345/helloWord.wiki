@@ -610,3 +610,39 @@ vue 1.x 有这两个方法，事件广播和派发，但是 vue 2.x 删除了 �
         <component v-bind:is="currentTabComponent"></component>
       </keep-alive>
     </transition>
+
+##### 7.递归组件
+
+场景：如果开发一个 tree 组件，里面层级是根据后台数据决定的，这个时候就需要用到动态组件
+
+    //递归组件：组件在它的模板内可以递归的调用自己，只要给组件设置那么组件就可以了
+    //设置那么House在组件模板内就可以递归使用了，不过需要注意的是，
+    //必须给一个条件来限制数量，否则会抛出错误：max stack size exceeded
+    //组件递归用来开发一些具体又未知层级关系的独立组件。比如：
+    //联级选择器和树形控件
+
+    <template>
+      <div v-for="(item,index) in treeArr">
+        子组件，当前层级值：{{index}}<br/>
+        <!--递归调用自身，后台判断是否存在改值-->
+        <tree :item="item.arr" v-if="item.flag"></tree>
+      </div>
+    </template>
+    <script>
+      export default{
+        //必须定义name,组件内部才能递归调用
+        name:'tree',
+        data(){
+          return {}
+        },
+        //接收外部传入的值
+        props:{
+          item:{
+            type:Array,
+            default:()=>[]
+          }
+        }
+      }
+    </script>
+
+递归组件必须设置 name 和结束的阀值
