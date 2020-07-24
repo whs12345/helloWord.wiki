@@ -485,3 +485,52 @@ vue 1.x 有这两个方法，事件广播和派发，但是 vue 2.x 删除了 �
       }
     }
     </script>
+
+##### 4.render
+
+1.场景：有些代码在 template 里面写会重复很多，所以这个时候 render 函数就有作用啦
+
+    //根据props生产标签
+    //初级
+    <template>
+      <div>
+        <div v-if="level === 1"> <slot></slot> </div>
+        <p v-else-if="level === 2"> <slot></slot> </p>
+        <h1 v-else-if="level === 3"> <slot></slot> </h1>
+        <h2 v-else-if="level === 4"> <slot></slot> </h2>
+        <strong v-else-if="level === 5"> <slot></slot> </stong>
+        <textarea v-else-if="level === 6"> <slot></slot> </textarea>
+      </div>
+    </template>
+
+    //优化版，利用render函数减小代码重复率
+    <template>
+      <div>
+        <child :level="level">Hello world</child>
+      </div>
+    </template>
+
+    <script type='text/javascript'>
+      import Vue from 'vue'
+      Vue.component('child',{
+        render(h){
+          const tag = ['div','p','strong','h1','h2','textarea'][this.level-1]
+        },
+        porps:{
+          level:{
+            type:Number,
+            required:true
+          }
+        }
+      })
+      export default{
+        name:'hehe',
+        data(){
+          return {
+            level:3
+          }
+        }
+      }
+    </script>
+
+2.render 和 template 的对比 前者适合复杂逻辑，后者适合逻辑简单；后者属于声明是渲染，前者属于自定 Render 函数；前者的性能比较高，后者性能较低。
