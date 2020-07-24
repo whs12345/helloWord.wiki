@@ -646,3 +646,46 @@ vue 1.x 有这两个方法，事件广播和派发，但是 vue 2.x 删除了 �
     </script>
 
 递归组件必须设置 name 和结束的阀值
+
+##### 8.函数式组件
+
+定义：无状态，无法实例化，内部没有任何生命周期处理方法
+
+规则：在 2.3.0 之前的版本中，如果一个函数式组件想要接收 prop，则 props 选项是必须的。
+
+在 2.3.0 或以上的版本中，你可以省略 props 选项，所有组件上的特性都会被自动隐式解析为 prop
+
+在 2.5.0 及以上版本中，如果你使用了单文件组件(就是普通的.vue 文件),可以直接在 template 上声明 functional 组件需要的一切都是通过 context 参数传递
+
+context 属性有:
+1.props：提供所有 prop 的对象
+
+2.children: VNode 子节点的数组
+
+3.slots: 一个函数，返回了包含所有插槽的对象
+
+4.scopedSlots: (2.6.0+) 一个暴露传入的作用域插槽的对象。也以函数形式暴露普通插槽。
+
+5.data：传递给组件的整个数据对象，作为 createElement 的第二个参数传入组件
+
+6.parent：对父组件的引用
+
+7.listeners: (2.3.0+) 一个包含了所有父组件为当前组件注册的事件监听器的对象。这是 data.on 的一个别名。
+
+8.injections: (2.3.0+) 如果使用了 inject 选项，则该对象包含了应当被注入的属性
+
+    <template>
+      <div v-for="(item,index) in props.arr">{{item}}</div>
+    </template>
+
+##### 9.components 和 Vue.component
+
+components:局部注册组件
+
+    export default{
+      components:{home}
+    }
+
+Vue.component:全局注册组件
+
+    Vue.component('home',home)
