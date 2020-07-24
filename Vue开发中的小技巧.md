@@ -335,3 +335,153 @@ C.作用域插槽：子组件内数据可以被父页面拿到（解决了数据
       }
     },
     //{{user.lastName}}是默认数据 v-slot:todo当父页面没有（="slotProps")
+
+###### 3.11 EventBus
+
+1.就是声明一个全局 Vue 实例变量 EventsBus,把所有的通信数据，事件监听都存储到这个变量上；
+
+2.类似于 Vuex。但这种方式只适用于极小的项目
+
+3.原理就是利用 on 和 emit 并实例化一个全局 vue 实现数据共享
+
+    //在main.js
+    Vue.prototype.$eventBus = new Vue();
+
+    //传值组件
+    this.$eventBus.$emit('eventTarget','这是eventTarget传过来的值')
+
+    //接收组件
+    this.$eventBus.$on('eventTarget',v=>{
+      console.log('eventTarget',v);//这是eventTarget传过来的值
+    })
+
+4.可以实现平级，嵌套组件传值，但是对应的事件名 eventTarget 必须是全局唯一的
+
+###### 3.12 broadcast 和 dispatch
+
+vue 1.x 有这两个方法，事件广播和派发，但是 vue 2.x 删除了 下面是对这两个方法进行的封装
+
+    function broadcast(componentName,eventName,params){
+      this.$children.forEach(child=>{
+        var name = child.$options.componentName;
+
+        if(name == componentName){
+          child.$emit.apply(child,[eventName].concat(params));
+        }else{
+          broadcast.apply(child,[componentName,event].concat(params));
+        }
+      });
+    }
+    export default{
+      methods:{
+        dispatch(componentName,eventName,params){
+          var parent = this.$parent;
+          var name = parent.$options.componentName;
+          while(parent&&(!name || name !== componentName)){
+            parent = parent.$parent;
+
+            if(parent){
+              parent.$emit.apply(parent,[eventName].concat(parmas));
+            }
+          },
+          broadcast(componentName,eventName,params){
+            broadcast.call(this,componentName,eventName,params);
+          }
+        }
+      }
+    }
+
+###### 3.13 路由传参
+
+1.方案一
+
+    //路由定义
+    {
+      path:'/describe/:id',
+      name:'Describe',
+      component:Describe
+    }
+    //页面传参
+    this.$router.push({
+      path:`/describe/${id}`,
+    })
+    //页面获取
+    this.$route.parmas.id
+
+2.方案二
+
+    //路由定义
+    {
+      path:'/describe',
+      name:'Describe,
+      component:Describe
+    }
+    //页面传参
+    this.$router.push({
+      name:'Describe',
+      params:{
+        id:id
+      }
+    })
+    //页面获取
+    this.$route.params.id
+
+3.方案三
+
+    //路由定义
+    {
+      path:'/describe',
+      name:'Describe,
+      component:Describe
+    }
+    //页面传参
+    this.$router.push({
+      path:'/describe',
+      query:{
+        id:id
+      }
+    })
+    //页面获取
+    this.$route.query.id
+
+4.三种方案对比：方案二参数不会拼接在路由后面，页面刷新参数会丢失，方案一和方案三参数会拼接在后面，丑，且暴露了信息
+
+###### 3.14 Vue.observable
+
+2.6.0 新增 用法:让一个对象可响应。Vue 内部会用它来处理 data 函数返回的对象;返回的对象可以直接用于渲染函数和计算属性内，并且会在发生改变时触发相应的更新;也可以作为最小化的跨组件状态存储器，用于简单的场景。通讯原理实质上是利用 Vue.observable 实现一个简易的 vuex
+
+    //文件路径 -/store/store.js
+    import Vue from 'vue'
+
+    export const store = Vue.observable({count:0})
+    export const mutations={
+      setCount(count){
+        store.count = count
+      }
+    }
+
+    //使用
+    <template>
+      <div>
+        <label for="bookNm">数量</label>
+        <button @click="setCount(count+1)">+</button>
+        <span>{{count}}</span>
+        <button @click="setCount(count-1)">-</button>
+      </div>
+    </template>
+
+    <script>
+    import {store,mutations} from '../store/store' //Vue2.6新增API Observable
+
+    export default{
+      name:'Add',
+      computed:{
+        count(){
+          return store.count
+        }
+      },
+      methods:{
+        setCount:mutations.setCount
+      }
+    }
+    </script>
