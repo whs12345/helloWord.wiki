@@ -534,3 +534,59 @@ vue 1.x 有这两个方法，事件广播和派发，但是 vue 2.x 删除了 �
     </script>
 
 2.render 和 template 的对比 前者适合复杂逻辑，后者适合逻辑简单；后者属于声明是渲染，前者属于自定 Render 函数；前者的性能比较高，后者性能较低。
+
+##### 5.异步组件
+
+场景：项目过大就会导致加载缓慢，所以异步组件实现按需加载就是必须要做的事
+
+1.异步注册组件的 3 种方法
+
+    //工厂函数执行resolve回调
+    Vue.component('aysnc-webpack-example',function(resolve){
+      //这个特殊的`require`语法会告诉webpack
+      //自动将你的构建代码切割成多个包，这些包
+      //会通过Ajax请求加载
+      require(['./my-async-component'],resolve)
+    })
+
+    //工厂函数返回Promise
+    Vue.component(
+      'async-webpack-example',
+      //这个`import`函数会返回一个`Promise`对象。
+      ()=>import('./my-async-component')
+    )
+
+    //工厂函数返回一个配置化组件对象
+    const AsyncComponent = () =>({
+      //需要加载的组件（应该是一个`Promise`对象）
+      component:import('./MyComponent.vue'),
+      //异步组件加载时使用的组件
+      loading:LoadingComponent,
+      //加载失败时使用的组件
+      error:ErrorComponent,
+      //展示加载时组件的延时时间。默认值是200（毫秒）
+      delay:200,
+      //如果提供了超时时间且组件加载也超时了，
+      //则使用加载失败时使用的组件。默认值是：`Infinity`
+      timeout:3000
+    })
+
+异步组件的渲染本质上其实就是执行 2 次或者 2 次以上的渲染, 先把当前组件渲染为注释节点, 当组件加载成功后, 通过 forceRender 执行重新渲染。或者是渲染为注释节点, 然后再渲染为 loading 节点, 在渲染为请求完成的组件
+
+2.路由的按需加载
+
+    webpack < 2.4时
+    {
+      path:'/',
+      name:'home',
+      components:resolve=>require(['@/components/home'],resolve)
+    }
+
+    webpack > 2.4时
+    {
+      path:'/',
+      name:'home',
+      components:()=>import('@/components/home')
+    }
+
+    import()方法由es6提出，import()方法是动态加载，返回一个Promise对象，then方法的参数是加载到的模块。类似于Node.js的require方法，主要import()方法是异步加载的。
