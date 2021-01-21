@@ -270,3 +270,77 @@
         list-item 像块类型元素一样显示，并添加样式列表标记。
         table 此元素会作为块级表格来显示。
         inherit 规定应该从父元素继承display属性的值。
+
+###### 11.position 的值 relative 和 absolute 定位原点是？
+
+       相关知识点：
+        absolute生成绝对定位元素，相对于值不为static的第一个父元素的padding box进行定位，也可以理解为离自己这一级元素最近的一级position设置为absolute或者relative的父元素的padding box的左上角为原点。
+        fixed （老ie不支持）生成绝对定位的元素，相对于浏览器窗口进行定位。
+        relative生成相对定位元素，相对于其元素本身所在正常位置进行定位。
+        static默认值。没有定位，元素出现在正常得流中（忽略top,bottom,left,right,z-index声明）。
+        inherit规定从父元素继承position属性值。
+
+        回答：
+          relative定位的元素，是相对于元素本身的正常位置来进行定位的。
+          absolute定位的元素，是相对于它的第一个position值不为static的祖先元素的padding box来进行定位的。这句话我们可以这样来理解，我们首先需要找到绝对定位元素的一个position的值不为static的祖先元素，然后相对于这个祖先元素的padding box来定位，也就是说在计算定位距离的时候，padding的值也要算进去。
+
+###### 12.CSS3 有哪些新特性？（根据项目回答）
+
+       新增各种CSS选择器 （:not(.input)：所有class不是“input”的节点）
+       圆角  （border-radius:8px）
+       多列布局 （multi-column layout）
+       阴影和反射 （Shadow\Reflect）
+       文字特效  （text-shadow）
+       文字渲染  （Text-decoration）
+       线性渐变  （gradient）
+       旋转   （transform）
+       缩放，定位，倾斜，动画，多背景
+       例如：transform:\scale(0.85,0.90)\translate(0px,-30px)\skew(-9deg,0deg)\Animation:
+
+###### 13.请解释一下 css3 的 Flex box（弹性盒布局模型），以及使用场景？
+
+       相关知识点：
+        Flex是FlexibleBox的缩写，意为”弹性布局“，用来为盒状模型提供最大的灵活性。
+        任何一个容器都可以指定为Flex布局。行内元素也可以使用Flex布局。注意，设为Flex布局以后，子元素的float、clear和vertical-align属性将失效。
+        采用Flex布局的元素，称为Flex容器（flex container），简称"容器"。它的所有子元素自动成为容器成员，称为Flex项目（flex item），简称"项目"。
+        容器默认存在两根轴：水平的主轴（main axis）和垂直的交叉轴（cross axis），项目默认沿主轴排列。
+        以下6个属性设置在容器上。
+        flex-direction属性决定主轴的方向（即项目的排列方向）。
+        flex-wrap属性定义，如果一条轴线排不下，如何换行。
+        flex-flow属性是flex-direction属性和flex-wrap属性的简写形式，默认值为row nowrap。
+        justify-content属性定义了项目在主轴上的对齐方式。
+        align-items属性定义项目在交叉轴上如何对齐。
+        align-content属性定义了多根轴线的对齐方式。如果项目只有一根轴线，该属性不起作用。
+        以下6个属性设置在项目上。
+        order属性定义项目的排列顺序。数值越小，排列越靠前，默认为0。
+        flex-grow属性定义项目的放大比例，默认为0，即如果存在剩余空间，也不放大。
+        flex-shrink属性定义了项目的缩小比例，默认为1，即如果空间不足，该项目将缩小。
+        flex-basis属性定义了在分配多余空间之前，项目占据的主轴空间。浏览器根据这个属性，计算主轴是否有多余空间。它的默认值为auto，即项目的本来大小。
+        flex属性是flex-grow，flex-shrink和flex-basis的简写，默认值为0 1 auto。
+        align-self属性允许单个项目有与其他项目不一样的对齐方式，可覆盖align-items属性。默认值为auto，表示继承父元素的align-items属性，如果没有父元素，则等同于stretch。
+
+        回答：
+        flex布局是CSS3新增的一种布局方式，我们可以通过将一个元素的display属性值设置为flex从而使它成为一个flex容器，它的所有子元素都会成为它的项目。
+
+        一个容器默认有两条轴，一个是水平的主轴，一个是与主轴垂直的交叉轴。我们可以使用flex-direction来指定主轴的方向。我们可以使用justify-content来指定元素在主轴上的排列方式，使用align-items来指定元素在交叉轴上的排列方式。还可以使用flex-wrap来规定当一行排列不下时的换行方式。
+
+        对于容器中的项目，我们可以使用order属性来指定项目的排列顺序，还可以使用flex-grow来指定当排列空间有剩余的时候，项目的放大比例。还可以使用flex-shrink来指定当排列空间不足时，项目的缩小比例。
+
+###### 14.用纯 CSS 创建一个三角形的原理是什么？
+
+        采用的是相邻边框连接处的均分原理。
+        将元素的宽高设为0，只设置border，把任意三条边隐藏掉（颜色设为transparent），剩下的就是一个三角形。
+        #trangle{
+          width:0px;
+          height:0px;
+          border-width:20px;
+          border-style:solid;
+          border-color:transparent transparent red transparent;
+        }
+
+###### 15.一个满屏品字布局如何设计？
+
+        简单的方式：
+          上面的div宽100%，
+          下面的两个div分别宽50%，
+          然后float或者inline使其不换行即可
