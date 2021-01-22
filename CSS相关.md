@@ -447,3 +447,23 @@
 
       绝对定位元素的宽高百分比是相对于临近的position不为static的祖先元素的padding box来计算的。
       非绝对定位元素的宽高百分比规则是相对于父元素的content box来计算的。
+
+###### 24.简单介绍使用图片 base64 编码的优点和缺点。
+
+      base64编码是一种图片处理格式，通过特定的算法将图片编码成一长串字符串，在页面上显示的时候，可以用该字符串来代替图片的url属性。
+      使用base64的优点是：
+      （1）减少一个图片的Http请求
+      使用base64的缺点是：
+      （1）根据base64的编码原理，编码后的大小会比原文件大小大1/3，如果把大图片编码到html/css中，不仅会造成文件体积的增加，影响文件的加载速度，还会增加浏览器对html或css文件解析渲染的时间。
+      （2）使用base64无法直接缓存，要缓存只能缓存包含浏览器的base64的文件，比如html或者css，这相比域直接缓存图片的效果要差的多。
+      （3）兼容性的问题，ie8以前的浏览器不支持。
+      一般一些网页的小图标可以使用base64图片来引入。
+
+###### 25.‘display’、‘position’和‘float’的相互关系？
+
+      （1）首先我们判断display属性是否为none，如果为none，则position和float属性的值不影响最后的表现。
+      （2）然后判断position的值是否为absolute或者fixed，如果是，则float属性失效，并且display的值应该被设置为table或者block，具体转换需要看初始转换值。
+      （3）如果position的值不为absolute或者fixed，则判断float属性的值是否为none，如果不是，则display的值则按照上面的规则转换。注意，如果position的值为relative并且float属性值存在，则relative相对于浮动后的最终位置定位。
+      （4）如果float的值为none，则判断元素是否为根元素，如果是根元素则display属性按照上面的规则转换，如果不是，则保持指定的display属性值不变。
+
+      总的来说，可以把它看作是一个类似优先级的机制，"position:absolute"和"position:fixed"优先级最高，有它存在的时候，浮动不起作用，'display'的值也需要调整；其次，元素的'float'特性的值不是"none"的时候或者它是根元素的时候，调整'display'的值；最后，非根元素，并且非浮动元素，并且非绝对定位的元素，'display'特性值同设置值。
