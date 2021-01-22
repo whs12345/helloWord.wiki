@@ -344,3 +344,106 @@
           上面的div宽100%，
           下面的两个div分别宽50%，
           然后float或者inline使其不换行即可
+
+###### 16.CSS 多列等高如何实现？
+
+        （1）利用padding-bottom|margin-bottom正负值相抵，不会影响页面布局的特点。设置父容器设置超出隐藏（overflow:hidden），这样父容器的高度就还是它里面的列没有设定padding-bottom时的高度，当它里面的任一列高度增加了，则父容器的高度被撑到里面最高那列的高度，其他比这列矮列会用它们的padding-bottom补偿这部分高度差。
+        （2）利用table-cell所有单元格高度都相等的特性，来实现多列等高。
+        （3）利用flex布局中项目align-items属性默认为stretch，如果项目未设置高度或设为auto，将占满整个容器的高度的特性，来实现多列等高。
+
+###### 17.经常遇到的浏览器的兼容性有哪些？原因，解决方法是什么。常用 hack 的技巧？
+
+        （1）png24位的图片在ie6浏览器上出现背景
+        解决方案：做成PNG8，也可以引用一段脚本处理。
+        （2）浏览器默认的margin和padding不同。
+        解决方案：加一个全局的*{margin:0;padding:0;}来统一。
+        （3）IE6双边距bug：在ie6下，如果对元素设置了浮动，同时又设置了margin-left或margin-right，margin 值会加倍。
+        #box{float:left;width:10px;margin:0 0 0 10px;}
+        这种情况之下ie 会产生20px的距离
+        解决方案：在float的标签样式控制中加入_display:inline;将其转化为行内属性。（_这个符号只有ie6会识别）
+        （4）渐进识别的方式，从总体中逐渐排除局部。
+        首先，巧妙的使用"\9"这一标记，将ie浏览器从所有情况中分离出来。
+        接着，再次使用"+"将ie8和ie7、ie6分离开来，这样ie8已经独立识别。
+        .bb{
+          background-color:#eeddcc;/*所有识别*/
+          .background-color:#eeddcc\9;/*ie6、7、8识别*/
+          +background-color:#eeddcc;/*ie6、7识别*/
+          _background-color:#eeddcc;/*ie6识别*/
+        }
+        （5）ie下，可以使用获取常规属性的方法来获取自定义属性，也可以使用getAttribute()获取自定义属性；Firefox下，只能使用getAttribute()获取自定义属性。
+        解决方案：统一通过getAttribute()获取自定义属性。
+        （6）ie下，event对象有x、y属性，但是没用pageX、pageY属性；Firefox下，event对象有pageX、pageY属性，但是没用x、y属性。
+        解决方案：（条件注释）缺点是在ie浏览器下可能会增加额外的HTTP请求数。
+        （7）Chrome中文界面下默认会将小于12px的文本强制按照12px显示
+        解决方案：
+                1.可通过加入css属性-webkit-text-size-adjust:none;解决。但是，在Chrome更新到27版本之后就不可以用了。
+                2.还可以使用-webkit-transform:scale(0.5);注意-webkit-transform:scale(0.75);收缩的是整个span的大小，这时候，必须要将span转换成块元素，可以使用display:block/inline-block...;
+        （8）超链接访问过后hover样式就不出现了，被点击访问过的超链接样式不再具有hover和active了
+        解决方案：改变css属性的排列顺序L-V-H-A
+        （9）怪异模式问题：漏泄DTD声明，Firefox仍然会按照标准模式来解析网页，但在ie中会触发怪异模式。为避免怪异给我们带来不必要的麻烦，最好养成书写DTD声明的好习惯。
+
+###### 18.li 与 li 之间有看不见的空白间隔是什么原因引起的？有什么解决办法？
+
+        浏览器会把inline元素间的空白字符（空格、换行、Tab等）渲染成一个空格。而为了美观。我们通常是一个<li>放在一行，这导致<li>换行后产生换行字符，它变成一个空格，占用了一个字符的宽度。
+        解决办法：
+        （1）为<li>设置float:left。不足：有些容器是不能设置浮动的，如左右切换的焦点图等。
+        （2）将所有<li>写在同一行。不足：代码不美观。
+        （3）将<ul>内的字符尺寸直接设为0，即font-size:0。不足：<ul>中其他字符尺寸也被设为0，需要额外重新设定其他字符尺寸，且在Safari浏览器依然会出现空白间隔。
+        （4）消除<ul>的字符间隔letter-spacing:-8px,不足：这也设置了<li>内的字符间隔，因此需要将<li>内的字符间隔设为默认letter-spacing:normal。
+
+###### 19.为什么要初始化 css 样式？
+
+        -因为浏览器的兼容问题，不同浏览器对有些标签的默认值是不同的，如果没对css初始化往往会出现浏览器之间的页面显示差异。
+        -当然，初始化样式会对seo有一定的影响，但鱼和熊掌不可兼得，但力求影响最小的情况下初始化。
+        最简单的初始化方法：*{padding:0;margin:0;}
+
+        淘宝的样式初始化代码：
+        body,h1,h2,h3,h4,h5,h6,hr,p,blockquote,dl,dt,dd,ul,ol,li,pre,form,fieldset,legend
+        ,button,input,textarea,th,td{margin:0;padding:0;}
+        body,button,input,select,textarea{font:12px/1.5tahoma,arial,\5b8b\4f53;}
+        h1,h2,h3,h4,h5,h6{font-size:100%;}
+        address,cite,dfn,em,var{font-style:normal;}
+        code,kbd,pre,samp{font-family:couriernew,courier,monospace;}
+        small{font-size:12px;}
+        ul,ol{list-style:none;}
+        a{text-decoration:none;}
+        a:hover{text-decoration:underline;}
+        sup{vertical-align:text-top;}
+        sub{vertical-align:text-bottom;}
+        legend{color:#000;}
+        fieldset,img{border:0;}
+        button,input,select,textarea{font-size:100%;}
+        table{border-collapse:collapse;border-spacing:0;}
+
+###### 20.什么是包含块，对于包含块的理解？
+
+       包含块（containing block）就是元素用来计算和定位的一个框。
+       （1）根元素（很多场景下可以看成是<html>）被称为“初始包含块”，其尺寸等同于浏览器可视窗口的大小。
+       （2）对于其他元素，如果该元素的position是relative或者static，则“包含块”由其最近的块容器祖先盒的content box边界形成。
+       （3）如果元素position:fixed，则“包含块”是“初始化包含块”。
+       （4）如果元素position:absolute，则“包含块”由最近的position不为static的祖先元素建立，具体方式如下：
+       如果该祖先元素是纯inline元素，则规则略复杂：
+       。假设给内联元素的前后各生成一个宽度为0的内联盒子（inline box），则这两个内联盒子的padding box外面的包围盒就是内联元素的“包含块”；
+       。如果该内联元素被跨行分割了，那么“包含块”是未定义的，也就是CSS2.1规范并没有明确定义，浏览器自行发挥，否则，“包含块”由该祖先的padding box边界形成。
+
+       如果没有符合条件的的祖先元素，则“包含块”是“初始化包含块”。
+
+###### 21.CSS 里的 visibility 属性有个 collapse 属性值是干嘛用的？在不同的浏览器下有什么区别？
+
+      （1）对于一般的元素，它的表现跟visibility:hidden;是一样的。元素是不可见的，但此时仍占用页面空间。
+      （2）例外的是，如果这个元素是table相关元素，例如table行，table group，table列，table column group，它的表现却跟display:none一样，也就是说，它们占用的空间也会释放。
+
+      在不同浏览器下的区别：
+        在谷歌浏览器里，使用collapse值和使用hidden值没有什么区别。
+        在火狐浏览器、Opera和IE11里，使用collapse值的效果就如它的字面意思，table的行会消失，它的下面一行会补充它的位置。
+
+###### 22.width:auto 和 width:100%的区别？
+
+      一般而言：
+      width:100%会使元素box的宽度等于父元素的content  box的宽度。
+      width:auto会使元素撑满整个父元素，margin、border、padding、content区域会自动分配水平空间。
+
+###### 23.绝对定位元素和非绝对定位元素的百分比计算的区别？
+
+      绝对定位元素的宽高百分比是相对于临近的position不为static的祖先元素的padding box来计算的。
+      非绝对定位元素的宽高百分比规则是相对于父元素的content box来计算的。
