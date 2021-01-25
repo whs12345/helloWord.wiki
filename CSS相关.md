@@ -515,3 +515,29 @@
           4.是没用内容的元素，自身的margin-top和margin-bottom发生重叠。我们可以通过为其设置border、padding或者高度来解决这个问题。
 
 ###### 27.对于 BFC 规范（块级格式化上下文：block formatting content）的理解？
+
+        相关知识点：
+        块级格式化上下文（Block Formatting Content，BFC）是web页面的可视化css渲染的一部分，是布局过程中生成块级盒子的区域，也是浮动元素和其他元素的交互限定区域。
+
+        通俗来讲：
+        。BFC是一个独立的布局环境，可以理解为一个容器，在这个容器中按照一定规则进行物品摆放，并且不会影响其他环境中的物品。
+        。如果一个元素符合触发BFC的条件，则BFC中的元素布局不受外部影响。
+
+        创建BFC:
+        （1）根元素或包含根元素的元素
+        （2）浮动元素float=left|right或inherit（不等于none）
+        （3）绝对定位元素的position=absolute或fixed
+        （4）display=inline-block|flex|inline-flex|table-cell或table-caption
+        （5）overflow=hidden|auto或scroll（不等于visible）
+
+        回答：
+        BFC指的是块级格式上下文，一个元素形成了BFC之后，那么它的内部元素产生的布局不会影响到外部元素，外部元素的布局也不会影响到BFC中的内部元素。一个BFC就像是一个隔离区域，和其他区域互不影响。
+
+        一般来说根元素是一个BFC 区域，浮动和绝对定位的元素也会形成BFC，display属性值为inline-block、flex这些属性时也会创建BFC。还有就是元素的overflow的值不为visible时都会创建BFC。
+
+###### 28.IFC 是什么？
+
+       IFC指的是行级格式化上下文，它有这样的一些布局规则：
+       （1）行级上下文内部的盒子会在水平方向，一个接一个地放置。
+       （2）当一行不够的时候会自动切换到下一行。
+       （3）行级上下文的高度由内部高度的内联盒子的高度决定。
