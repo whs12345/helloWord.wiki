@@ -734,3 +734,65 @@
 
       如果是height的话，是相当于包含块的高度。
       如果是padding或者margin竖直方向的属性则是相对于包含块的高度。
+
+###### 44.全屏滚动的原理是什么？用到了 css 的哪些属性？
+
+      原理：有点类似轮播，整体的元素一直排列下去，假设有5个需要展示的全屏页面，那么高度是500%，只展示100%，
+      容器及容器内的页面取当前可视区高度，同时容器的父元素overflow属性值设为hidden，通过更改容器可视区的
+      位置来实现全屏滚动效果。主要是响应鼠标事件，页面通过css的动画效果，进行移动。
+
+      overflow：hidden;transition:all 1000 ms ease;
+
+###### 45.什么是响应式设计？响应式设计的基本原理是什么？如何兼容低版本的 ie？
+
+      响应式网站设计是一个网站能够兼容多个终端，而不是为每一个终端做一个特定的版本，基本原理是通过媒体查询
+      检测不同的设备屏幕尺寸做处理。页面头部必须有meta声明的viewport。
+
+###### 46.视差滚动效果，如何给每页做不同的动画？（回到顶部，向下滑动要再次出现，和只出现一次分别怎么做？）
+
+      视差滚动是指多层背景以下不同的速度移动，形成立体的运动效果，带来非常出色的视觉体验。
+
+###### 47.如何修改 chrome 记住密码后自动填充表单的黄色背景？
+
+      chrome表单自动填充后，input 文本框的背景会变成黄色的，通过审查元素可以看到这是由于chrome会默认给自动
+      填充的input 表单加上input:-webkit-autofill私有属性，然后对其赋予以下样式：
+      {
+        background-clor:rag(250,250,189) !important;
+        background-image:none !important;
+        color:rgb(0,0,0) !important;
+      }
+
+      对chrome默认定义的background-color，background-image，color使用important是不能提高其优先级的，但是
+      对其他属性可使用。
+
+      使用足够大的纯色内阴影来覆盖input输入框的黄色背景，如下处理：
+      input:-webkit-autofill,textarea:-webkit-autofill,select:-webkit-autofill{
+        -webkit-box-shadow:000px 1000px white inset;
+        border:1px solid #CCC !important;
+      }
+
+###### 48.怎么让 chrome 支持小于 12px 的文字？
+
+     在谷歌下css设置字体大小为12px及一下时，显示都是一样大小，都时默认12px。
+     解决办法：
+      （1）可以使用webkit的内核的-webkit-text-size-adjust的私有css属性来解决，只要加了-webkit-text-size-adjust:none;字体大小就不受限制了。但是chrome更新到27版本就不可以用了。所有高版本
+      chrome谷歌浏览器已经不在支持-webkit-text-size-adjust样式，所以要使用的时候慎用。
+      （2）还可以使用css3的transform缩放属性-webkit-transform:scale(0.5);注意
+      -webkit-transform:scale(0.75);收缩的是整个元素的大小，这时候，如果是内联元素，必须要将内联元素转换
+      成块元素，可以使用display:block/inline-block...
+      （3）使用图片：如果是内容固定不变的情况下，使用将小于12px文字内容切出做成图片，这样不影响兼容也不影响
+      美观。
+
+###### 49.让页面里的字体变清晰，变细用 css 怎么做？
+
+      webkit内核的私有属性：-webkit-font-smoothing，用于字体抗锯齿，使用后字体看起来会更清晰舒服。
+
+      在MacOS测试环境下面设置-webkit-font-smoothing:antialiased;但是这个属性仅仅是面向MacOS，
+      其他操作系统设置后无效。
+
+###### 50.font-style 属性中 italic 和 oblique 的区别？
+
+      italic和oblique这两个关键字都表示”斜体“的意思。
+
+      它们的区别在于，italic是使用当前字体的斜体字体，而oblique只是单纯地让文字倾斜。如果当前字体没有对应
+      地斜体字体，则退而求其次，解析为oblique，也就是单纯形状倾斜。
