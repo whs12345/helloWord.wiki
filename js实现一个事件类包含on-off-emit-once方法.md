@@ -37,3 +37,38 @@
           }
           this.on(type,_fun)
         }
+
+
+        class observes{
+          constructor(){
+            this.obj={}
+            this.on=function(name,fn){
+              if(!this.obj[name]){
+                this.obj[name] = []
+              }
+              this.obj[name].push(fn)
+            }
+
+            this.off=function(name,fn){
+              if(this.obj[name]){
+                if(fn){
+                  let index = this.obj[name].indexOf(fn);
+                        if(index > -1){
+                            this.obj[name].splice(index,1);
+                        }
+                    }else{
+                        this.obj[name].length = 0;
+                        //设长度为0比obj[name] = []更优，因为如果是空数组则又开辟了一个新空间，设长度为0则不必开辟新空间
+                    }
+              }
+            }
+
+            this.emit = function (name, val) {
+                if(this.obj[name]){
+                    this.obj[name].map((fn)=>{
+                    fn(val);
+                    });
+                }
+            }
+          }
+        }
