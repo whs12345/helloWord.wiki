@@ -127,3 +127,80 @@
         }).catch(err => console.log(err));
 
         解析:使用promise和map组合实现
+
+
+#### 3.js的运行（执行）机制？
+
+      一. 概述
+      浏览器的缓存机制也就是我们说的HTTP缓存机制，其机制是根据HTTP报文的缓存标识进行的，
+      所以在分析浏览器缓存机制之前，我们先使用图文简单介绍一下HTTP报文，HTTP报文分为两种：
+
+      1、HTTP请求(Request)报文，
+      报文格式为：请求行 – HTTP头(通用信息头，请求头，实体头) – 请求报文主体(只有POST才有报文主体)
+
+      请求行：POST /example/jquery/demo_test_post.asp HTTP/1.1
+
+      请求报文主体:name=Donald+Duck&city=Duckburg
+
+      2、HTTP响应(Response)报文，
+      报文格式为：状态行 – HTTP头(通用信息头，响应头，实体头) – 响应报文主体
+
+      状态行：HTTP/1.1 200 OK
+
+      HTTP头：Cache-Control:private
+             Content-Type:text/html
+             Content-Encoding：gzip
+             ...
+             Content-length：160
+
+      响应报文主体：Dear Donald.Hope you live well in Duckburg.
+
+      注：通用信息头指的是请求和响应报文都支持的头域，
+      分别为Cache-Control、Connection、Date、Pragma、Transfer-Encoding、Upgrade、Via；
+      实体头则是实体信息的实体头域，分别为Allow、Content-Base、Content-Encoding、
+      Content-Language、Content-Length、Content-Location、Content-MD5、Content-Range、
+      Content-Type、Etag、Expires、Last-Modified、extension-header。这里只是为了方便理解，
+      将通用信息头，响应头/请求头，实体头都归为了HTTP头。
+
+      二、缓存过程分析
+      浏览器与服务器通信的方式为应答模式，即是：浏览器发起HTTP请求 – 服务器响应该请求。
+      那么浏览器第一次向服务器发起该请求后拿到请求结果，会根据响应报文中HTTP头的缓存标识，
+      决定是否缓存结果，是则将请求结果和缓存标识存入浏览器缓存中，
+
+      1、浏览器每次发起请求，都会先在浏览器缓存中查找该请求的结果以及缓存标识
+      2、浏览器每次拿到返回的请求结果都会将该结果和缓存标识存入浏览器缓存中
+      以上两点结论就是浏览器缓存机制的关键，他确保了每个请求的缓存存入与读取，
+      只要我们再理解浏览器缓存的使用规则，那么所有的问题就迎刃而解了，本文也将
+      围绕着这点进行详细分析。
+
+      为了方便大家理解，这里我们根据是否需要向服务器重新发起HTTP请求将缓存过程分为两个部分，
+      分别是强制缓存和协商缓存 。
+
+      2.1强制缓存   
+      强制缓存就是向浏览器缓存查找该请求结果，并根据该结果的缓存规则来决定是否使用该缓存结果
+      的过程，强制缓存的情况主要有三种(暂不分析协商缓存过程)，
+      （1）不存在该缓存结果和缓存标识，强制缓存失效，则直接向服务器发起请求（跟第一次发起请求一致）
+      （2）存在该缓存结果和缓存标识，但是结果已经失效，强制缓存失效，则使用协商缓存（暂不分析）
+      （3）存在该缓存结果和缓存标识，且该结果没有还没有失效，强制缓存生效，直接返回该结果
+
+      那么强制缓存的缓存规则是什么？
+      答：当浏览器向服务器发送请求的时候，服务器会将缓存规则放入HTTP响应的报文的HTTP头中和请求结果
+      一起返回给浏览器，控制强制缓存的字段分别是Expires和Cache-Control，其中Cache-Conctrol的优先
+      级比Expires高。
+
+      2.2协商缓存
+      协商缓存就是强制缓存失效后，浏览器携带缓存标识向服务器发起请求，由服务器根据缓存标识决定是否
+      使用缓存的过程，
+
+      （1）协商缓存生效，返回304
+      （2）协商缓存失败，返回200和请求结果
+
+      同样，协商缓存的标识也是在响应报文的HTTP头中和请求结果一起返回给浏览器的，控制协商缓存的字段
+      分别有：Last-Modified / If-Modified-Since和Etag / If-None-Match，其中Etag / 
+      If-None-Match的优先级比Last-Modified / If-Modified-Since高。
+
+      三、总结
+      强制缓存优先于协商缓存进行，若强制缓存(Expires和Cache-Control)生效则直接使用缓存，若不生效
+      则进行协商缓存(Last-Modified / If-Modified-Since和Etag / If-None-Match)，协商缓存由服务
+      器决定是否使用缓存，若协商缓存失效，那么代表该请求的缓存失效，重新获取请求结果，再存入浏览器
+      缓存中；生效则返回304，继续使用缓存。
