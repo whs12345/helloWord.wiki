@@ -670,3 +670,217 @@
     就有可能是CSRF攻击，则拒绝该请求。
     取得HTTP请求Referer：
     String referer = request.getHeader("Referer");
+
+#### 9.css 左右自适应布局？
+
+#### 10.vue-router 的 hash 和 history
+
+      URL的hash
+        URL的hash也就是锚点(#), 本质上是改变window.location的href属性.
+        可以通过直接赋值location.hash来改变href, 但是页面不发生刷新
+        在第一个#后面出现的任何字符，都会被浏览器解读为位置标识符。这意味着，这些字符都不会被发送到服务器端。
+
+      history
+        history接口是HTML5新增的, 它有五种模式改变URL而不刷新页面.
+        history.pushState()
+        history.replaceState()
+        history.go()
+        history.back() 等价于 history.go(-1)
+        history.forward() 则等价于 history.go(1)
+
+      hash模式：
+        在浏览器中符号“#”，#以及#后面的字符称之为hash，用 window.location.hash 读取。
+        特点：hash虽然在URL中，但不被包括在HTTP请求中；用来指导浏览器动作，对服务端安全无用，
+        hash不会重加载页面。
+
+      history模式：
+        history采用HTML5的新特性；且提供了两个新方法： pushState()， replaceState()可以对浏
+        览器历史记录栈进行修改，以及popState事件的监听到状态变更
+
+      初始化 Router
+        通过整体流程可以知道在路由实例化的时候会根据当前 mode 模式来选择实例化对应的History类，
+        在 src/index.js 中：
+
+        // ...
+        import { HashHistory, getHash } from './history/hash'
+        import { HTML5History, getLocation } from './history/html5'
+        import { AbstractHistory } from './history/abstract'
+        // ...
+        export default class VueRouter {
+        // ...
+          constructor (options: RouterOptions = {}) {
+        // ...
+            // 默认模式是 hash
+            let mode = options.mode || 'hash'
+            // 如果设置的是 history 但是如果浏览器不支持的话
+            // 强制退回到 hash
+            this.fallback = mode === 'history' && !supportsHistory
+            if (this.fallback) {
+              mode = 'hash'
+            }
+            // 不在浏览器中 强制 abstract 模式
+            if (!inBrowser) {
+              mode = 'abstract'
+            }
+            this.mode = mode
+            // 根据不同模式选择实例化对应的 History 类
+            switch (mode) {
+              case 'history':
+                this.history = new HTML5History(this, options.base)
+                break
+              case 'hash':
+                // 细节 传入了 fallback
+                this.history = new HashHistory(this, options.base, this.fallback)
+                break
+              case 'abstract':
+                this.history = new AbstractHistory(this)
+                break
+              default:
+                assert(false, `invalid mode: ${mode}`)
+            }
+          }
+        // ...
+
+        vue-router 提供了三种模式：hash（默认）、history 以及 abstract 模式
+
+        HashHistory
+          首先就看默认的 hash 模式，也应该是用的最多的模式，对应的源码在 src/history/hash.js 中：
+
+          // ...
+          import { History } from './base'
+          import { getLocation } from './html5'
+          import { cleanPath } from '../util/path'
+
+          // 继承 History 基类
+          export class HashHistory extends History {
+            constructor (router: VueRouter, base: ?string, fallback: boolean) {
+              // 调用基类构造器
+              super(router, base)
+
+              // 如果说是从 history 模式降级来的
+              // 需要做降级检查
+              if (fallback && this.checkFallback()) {
+                // 如果降级 且 做了降级处理 则什么也不需要做
+                return
+              }
+              // 保证 hash 是以 / 开头
+              ensureSlash()
+            }
+
+            checkFallback () {
+              // 得到除去 base 的真正的 location 值
+              const location = getLocation(this.base)
+              if (!/^\/#/.test(location)) {
+                // 如果说此时的地址不是以 /# 开头的
+                // 需要做一次降级处理 降级为 hash 模式下应有的 /# 开头
+                window.location.replace(
+                  cleanPath(this.base + '/#' + location)
+                )
+                return true
+              }
+            }
+          // ...
+          }
+
+          // 保证 hash 以 / 开头
+          function ensureSlash (): boolean {
+            // 得到 hash 值
+            const path = getHash()
+            // 如果说是以 / 开头的 直接返回即可
+            if (path.charAt(0) === '/') {
+              return true
+            }
+            // 不是的话 需要手工保证一次 替换 hash 值
+            replaceHash('/' + path)
+            return false
+          }
+
+          export function getHash (): string {
+            // 因为兼容性问题 这里没有直接使用 window.location.hash
+            // 因为 Firefox decode hash 值
+            const href = window.location.href
+            const index = href.indexOf('#')
+            // 如果此时没有 # 则返回 ''
+            // 否则 取得 # 后的所有内容
+            return index === -1 ? '' : href.slice(index + 1)
+          }
+
+
+          可以看到在实例化过程中主要做两件事情：针对于不支持 history api 的降级处理，
+          以及保证默认进入的时候对应的 hash 值是以 / 开头的，如果不是则替换。值得注意
+          的是这里并没有监听 hashchange 事件来响应对应的逻辑，这部分逻辑在上篇的
+           router.init 中包含的，主要是为了解决 vuejs/vue-router#725，在对应的回调中
+           则调用了 onHashChange 方法
+
+        友善高级的 HTML5History
+          HTML5History 则是利用 history.pushState/repaceState API 来完成 URL 跳转而无须重新
+          加载页面，页面地址和正常地址无异；源码在 src/history/html5.js 中：
+
+          // ...
+          import { cleanPath } from '../util/path'
+          import { History } from './base'
+          // 记录滚动位置工具函数
+          import {
+            saveScrollPosition,
+            getScrollPosition,
+            isValidPosition,
+            normalizePosition,
+            getElementPosition
+          } from '../util/scroll-position'
+
+          // 生成唯一 key 作为位置相关缓存 key
+          const genKey = () => String(Date.now())
+          let _key: string = genKey()
+
+          export class HTML5History extends History {
+            constructor (router: VueRouter, base: ?string) {
+              // 基类构造函数
+              super(router, base)
+
+              // 定义滚动行为 option
+              const expectScroll = router.options.scrollBehavior
+              // 监听 popstate 事件 也就是
+              // 浏览器历史记录发生改变的时候（点击浏览器前进后退 或者调用 history api ）
+              window.addEventListener('popstate', e => {
+          // ...
+              })
+
+              if (expectScroll) {
+                // 需要记录滚动行为 监听滚动事件 记录位置
+                window.addEventListener('scroll', () => {
+                  saveScrollPosition(_key)
+                })
+              }
+            }
+          // ...
+          }
+          // ...
+
+          可以看到在这种模式下，初始化作的工作相比 hash 模式少了很多，只是调用基类构造函数以及
+          初始化监听事件，不需要再做额外的工作。
+
+          AbstractHistory
+          理论上来说这种模式是用于 Node.js 环境的，一般场景也就是在做测试的时候。但是在实际项目中
+          其实还可以使用的，利用这种特性还是可以很方便的做很多事情的。由于它和浏览器无关，所以代码
+          上来说也是最简单的，在 src/history/abstract.js 中：
+
+          // ...
+          import { History } from './base'
+
+          export class AbstractHistory extends History {
+            index: number;
+            stack: Array<Route>;
+
+            constructor (router: VueRouter) {
+              super(router)
+              // 初始化模拟记录栈
+              this.stack = []
+              // 当前活动的栈的位置
+              this.index = -1
+            }
+          // ...
+          }
+          可以看出在抽象模式下，所做的仅仅是用一个数组当做栈来模拟浏览器历史记录，拿一个变量来标示当
+          前处于哪个位置。
+
+          三种模式的初始化的部分已经完成了，但是这只是刚刚开始，继续往后看。
