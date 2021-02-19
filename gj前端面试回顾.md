@@ -884,3 +884,13 @@
           前处于哪个位置。
 
           三种模式的初始化的部分已经完成了，但是这只是刚刚开始，继续往后看。
+
+#### 11.实现父子组件的通信？
+
+      props/emit  $attrs / $listeners id  $parent/$children vuex
+
+#### 12.vue mixins
+
+    混入（合并组件）
+    this调用data methods等
+    重名 就近原则 组件内优先
