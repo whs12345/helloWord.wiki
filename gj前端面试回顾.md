@@ -612,3 +612,61 @@
         （7）尽量不要使用table布局。
 
         ？如何改变元素宽度，不影响回流和重排？？？
+
+#### 9.CSRF?
+
+    CSRF（Cross-site request forgery），中文名称：跨站请求伪造，
+    也被称为：one click attack/session riding，缩写为：CSRF/XSRF。
+
+    CSRF攻击原理：
+    1.首先用户C浏览并登录了受信任站点A；
+    2.登录信息验证通过以后，站点A会在返回给浏览器的信息中带上已登录的cookie，cookie信息会在浏览器端保存
+    一定时间（根据服务端设置而定）；
+    3.完成这一步以后，用户在没有登出（清除站点A的cookie）站点A的情况下，访问恶意站点B；
+    4.这时恶意站点 B的某个页面向站点A发起请求，而这个请求会带上浏览器端所保存的站点A的cookie；
+    5.站点A根据请求所带的cookie，判断此请求为用户C所发送的。
+
+    CSRF可以做什么？
+    攻击者盗用了你的身份，以你的名义发送恶意请求。CSRF能够做的事情包括：以你名义发送邮件，发消息，
+    盗取你的账号，甚至于购买商品，虚拟货币转账......造成的问题包括：个人隐私泄露以及财产安全。
+
+    防御CSRF攻击：
+    1、尽量使用POST，限制GET
+    GET接口太容易被拿来做CSRF攻击，看上面示例就知道，只要构造一个img标签，而img标签又是不能过滤的数据。
+    接口最好限制为POST使用，GET则无效，降低攻击风险。
+    当然POST并不是万无一失，攻击者只要构造一个form就可以，但需要在第三方页面做，这样就增加暴露的可能性。
+    2、将cookie设置为HttpOnly
+    CRSF攻击很大程度上是利用了浏览器的cookie，为了防止站内的XSS漏洞盗取cookie,需要在cookie中设置
+    “HttpOnly”属性，这样通过程序（如JavaScript脚本、Applet等）就无法读取到cookie信息，避免了攻击
+    者伪造cookie的情况出现。
+    在Java的Servlet的API中设置cookie为HttpOnly的代码如下：
+    response.setHeader( "Set-Cookie", "cookiename=cookievalue;HttpOnly");
+    3、增加token
+    CSRF攻击之所以能够成功，是因为攻击者可以伪造用户的请求，该请求中所有的用户验证信息都存在于cookie中，
+    因此攻击者可以在不知道用户验证信息的情况下直接利用用户的cookie来通过安全验证。由此可知，抵御CSRF攻
+    击的关键在于：在请求中放入攻击者所不能伪造的信息，并且该信总不存在于cookie之中。鉴于此，系统开发人
+    员可以在HTTP请求中以参数的形式加入一个随机产生的token，并在服务端进行token校验，如果请求中没有
+    token或者token内容不正确，则认为是CSRF攻击而拒绝该请求。
+    假设请求通过POST方式提交，则可以在相应的表单中增加一个隐藏域：
+    <input type="hidden" name="_toicen" value="tokenvalue"/>
+    token的值通过服务端生成，表单提交后token的值通过POST请求与参数一同带到服务端，每次会话可以使
+    用相同的token，会话过期，则token失效，攻击者因无法获取到token，也就无法伪造请求。
+    在session中添加token的实现代码：
+
+    HttpSession session = request.getSession();
+    Object token = session.getAttribute("_token");
+    if(token == null I I "".equals(token)) {
+        session.setAttribute("_token", UUID.randomUUIDO .toString());
+    }
+    4、通过Referer识别
+    根据HTTP协议，在HTTP头中有一个字段叫Referer，它记录了该HTTP请求的来源地址。在通常情况下，访问一个
+    安全受限的页面的请求都来自于同一个网站。比如某银行的转账是通过用户访问http://www.xxx.com/transfer.do页
+    面完成的，用户必须先登录www.xxx.com，然后通过单击页面上的提交按钮来触发转账事件。当用户提交请求时，
+    该转账请求的Referer值就会是
+    提交按钮所在页面的URL（本例为www.xxx. com/transfer.do）。如果攻击者要对银行网站实施CSRF攻击，他只
+    能在其他网站构造请求，当用户通过其他网站发送请求到银行时，该请求的Referer的值是其他网站的地址，而不是
+    银行转账页面的地址。因此，要防御CSRF攻击，银行网站只需要对于每一个转账请求验证其Referer值即可，如果
+    是以www.xx.om域名开头的地址，则说明该请求是来自银行网站自己的请求，是合法的；如果Referer是其他网站，
+    就有可能是CSRF攻击，则拒绝该请求。
+    取得HTTP请求Referer：
+    String referer = request.getHeader("Referer");
