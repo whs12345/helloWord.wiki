@@ -47,3 +47,11 @@
             const obj = new Object(); 新建对象
             obj.__proto__ = constructor.prototype; 把新建对象的__proto__指向Dog的原型链上
             constructor.call(obj, ...args);传递参数,改变this指向
+
+
+
+         默认情况下函数的返回值为undefined（即没有显示地定义返回值的话）,但是构造函数比较例外，
+         new构造函数在没有return的情况下默认返回新创建的对象。但是在有显示返回值的情况下，如果
+         返回值为基本数据类型的话（string，number，boolean，undefined，null），返回值仍然为新
+         创建的对象，这一点比较奇怪，需要注意。只有在显示返回一个非基本数据类型的对象的时候，函数
+         的返回值才为指定的对象。在这种情况下，this值所引用的对象就被丢弃了。
